@@ -61,13 +61,13 @@ export function PreviewStage({
 		<div
 			className={`preview-stage ${
 				isPhotoMode
-					? ""
+					? "flex min-h-0 min-w-0 flex-1"
 					: "[@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1"
 			}`}
 			style={frameStyle}
 		>
 			<div
-				className={`preview-frame ${isPhotoMode ? "" : "[@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:w-full [@media(min-width:801px)_and_(min-height:600px)]:flex-col"}`}
+				className={`preview-frame ${isPhotoMode ? "flex min-h-0 w-full flex-col" : "[@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:w-full [@media(min-width:801px)_and_(min-height:600px)]:flex-col"}`}
 			>
 				<div
 					className={`preview-heading mb-4.5 flex shrink-0 flex-wrap items-center justify-between gap-3.75 min-[801px]:mb-2.5 [@media(min-width:801px)_and_(min-height:600px)]:flex-wrap ${isPhotoMode ? "hidden" : ""}`}
@@ -131,7 +131,7 @@ export function PreviewStage({
 				<div
 					className={
 						isPhotoMode
-							? "contents"
+							? "preview-viewport grid min-h-0 flex-1 place-items-center @container-size"
 							: "preview-viewport [@media(min-width:801px)_and_(min-height:600px)]:grid [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1 [@media(min-width:801px)_and_(min-height:600px)]:place-items-center [@media(min-width:801px)_and_(min-height:600px)]:@container-size"
 					}
 				>
@@ -139,7 +139,7 @@ export function PreviewStage({
 						className={`preview overflow-hidden shadow-[0_14px_40px_-14px_rgba(99,165,200,0.62),0_8px_24px_-12px_rgba(228,156,182,0.48)]
 						${
 							isPhotoMode
-								? "absolute inset-0 h-full w-full aspect-auto! rounded-none bg-black"
+								? "relative w-[min(100cqw,calc(100cqh*var(--frame-aspect)))] rounded-none bg-transparent"
 								: "relative aspect-video rounded-xl bg-[#e9f4f9] [@media(min-width:801px)_and_(min-height:600px)]:w-[min(100cqw,calc(100cqh*var(--frame-aspect)))]"
 						}`}
 						style={{

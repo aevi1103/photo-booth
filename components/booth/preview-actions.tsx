@@ -28,10 +28,10 @@ export function AutoCaptureButton({
 }) {
 	return (
 		<Button
-			variant={enabled ? "secondary" : "outline"}
+			variant={enabled ? "secondary" : isPhotoMode ? "default" : "outline"}
 			size={isPhotoMode ? "icon-lg" : "default"}
 			type="button"
-			className={isPhotoMode ? "size-14 cursor-pointer !p-0" : undefined}
+			className={isPhotoMode ? "size-20 cursor-pointer !p-0" : undefined}
 			aria-pressed={enabled}
 			aria-label="Automatic capture"
 			aria-describedby="auto-capture-status"
@@ -88,13 +88,11 @@ export function PreviewActions({
 }) {
 	return (
 		<>
-			<div
-				className={`actions mt-5 flex flex-wrap justify-center gap-2.5 min-[801px]:mt-3 [&_a]:min-h-11.5 [&_a]:rounded-[10px] [&_a]:px-[clamp(8px,2vw,23px)] [&_[data-slot=button]]:min-h-[46px] [&_[data-slot=button]]:rounded-[10px] [&_[data-slot=button]]:px-[clamp(8px,2vw,23px)] ${isPhotoMode ? "absolute right-3 bottom-[max(20px,env(safe-area-inset-bottom))] left-3 z-[2] !m-0" : "relative z-10"}`}
-			>
+			<div className="actions relative z-10 mt-5 flex shrink-0 flex-wrap justify-center gap-2.5 min-[801px]:mt-3 [&_a]:min-h-11.5 [&_a]:rounded-[10px] [&_a]:px-[clamp(8px,2vw,23px)] [&_[data-slot=button]]:min-h-[46px] [&_[data-slot=button]]:rounded-[10px] [&_[data-slot=button]]:px-[clamp(8px,2vw,23px)]">
 				{!photo ? (
 					<Button
 						size="lg"
-						className="h-14 min-w-0 flex-1 cursor-pointer text-base font-semibold"
+						className="h-20 min-w-0 flex-1 cursor-pointer text-xl font-semibold"
 						disabled={!connected || !frameReady || !canCapture || capturing}
 						onClick={onCapture}
 					>
@@ -151,10 +149,10 @@ export function PreviewActions({
 					/>
 				)}
 				<Button
-					variant={voice.status === "off" ? "outline" : "secondary"}
+					variant={voice.status === "off" ? "default" : "secondary"}
 					size="icon-lg"
 					type="button"
-					className="size-14 cursor-pointer !p-0"
+					className="size-20 cursor-pointer !p-0"
 					aria-pressed={voice.status !== "off"}
 					aria-label={
 						voice.status === "off"
@@ -227,7 +225,7 @@ export function PreviewActions({
 				<div
 					className={
 						isPhotoMode
-							? "absolute right-3 bottom-24 left-3 z-[2] rounded-xl bg-background/90 p-3 text-center text-xs text-foreground"
+							? "mt-3 rounded-xl bg-background/90 p-3 text-center text-xs text-foreground"
 							: "mt-[13px] text-center text-xs text-[#6b8c9d]"
 					}
 				>

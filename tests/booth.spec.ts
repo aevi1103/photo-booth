@@ -398,7 +398,7 @@ for (const viewport of [
 		expect(voiceButton).not.toBeNull();
 		expect(captureButton!.y).toBe(voiceButton!.y);
 		expect(captureButton!.width).toBeGreaterThan(voiceButton!.width * 2);
-		expect(captureButton!.height).toBeGreaterThanOrEqual(56);
+		expect(captureButton!.height).toBeGreaterThanOrEqual(80);
 		expect(voiceButton!.width).toBeGreaterThanOrEqual(44);
 		expect(voiceButton!.height).toBeGreaterThanOrEqual(44);
 		await expect(
@@ -1373,6 +1373,10 @@ for (const viewport of [
 		await expect(
 			page.getByRole("button", { name: "Take a photo" }),
 		).toBeEnabled();
+		await expect(page.getByRole("button", { name: "Take a photo" })).toHaveCSS(
+			"font-size",
+			"20px",
+		);
 		await expect
 			.poll(() =>
 				page
@@ -1393,6 +1397,10 @@ for (const viewport of [
 				.boundingBox())!;
 			const heading = (await page.locator(".preview-heading").boundingBox())!;
 			const actions = (await page.locator(".actions").boundingBox())!;
+			const capture = (await page
+				.getByRole("button", { name: "Take a photo" })
+				.boundingBox())!;
+			expect(capture.height).toBeGreaterThanOrEqual(80);
 			expect(preview.width / preview.height).toBeCloseTo(2 / 3, 2);
 			expect(preview.y).toBeGreaterThanOrEqual(heading.y + heading.height);
 			expect(preview.y + preview.height).toBeLessThanOrEqual(actions.y);
@@ -1472,20 +1480,40 @@ for (const viewport of [
 }
 
 for (const viewport of [
-	{ width: 1280, height: 800 },
-	{ width: 390, height: 844 },
+	{ width: 1280, height: 800, frame: { width: 320, height: 480 } },
+	{ width: 390, height: 844, frame: { width: 320, height: 480 } },
+	{ width: 844, height: 390, frame: { width: 480, height: 320 } },
 ]) {
 	test(`photo mode fills the screen and exits with Escape or browser back at ${viewport.width}px`, async ({
 		page,
 	}) => {
 		test.slow();
-		await page.setViewportSize(viewport);
+		await page.setViewportSize({
+			width: viewport.width,
+			height: viewport.height,
+		});
+		await mockFrame(page, viewport.frame.width, viewport.frame.height);
 		await page.goto("/");
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
 
 		await page.getByRole("button", { name: "Photo mode" }).click();
 		await expect(page.locator(".booth-snow")).toBeHidden();
+		await expect(page.locator(".photo-mode-background")).toBeVisible();
+		const backgroundPixel = await page.screenshot({
+			clip: { x: 4, y: 4, width: 1, height: 1 },
+		});
+		const [red, , blue] = await page.evaluate(async (png) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${png}`;
+			await image.decode();
+			const canvas = document.createElement("canvas");
+			canvas.width = canvas.height = 1;
+			const context = canvas.getContext("2d")!;
+			context.drawImage(image, 0, 0);
+			return Array.from(context.getImageData(0, 0, 1, 1).data);
+		}, backgroundPixel.toString("base64"));
+		expect(blue).toBeGreaterThan(red + 40);
 		await expect(page.locator(".preview-card")).toHaveCSS(
 			"position",
 			"absolute",
@@ -1507,14 +1535,40 @@ for (const viewport of [
 		const voice = await page
 			.getByRole("button", { name: "Enable voice capture" })
 			.boundingBox();
+		const automatic = await page
+			.getByRole("button", { name: "Automatic capture" })
+			.boundingBox();
 		expect(capture!.y).toBe(voice!.y);
+		expect(voice!.height).toBe(capture!.height);
+		expect(automatic!.height).toBe(capture!.height);
+		expect(voice!.width).toBe(voice!.height);
+		expect(automatic!.width).toBe(automatic!.height);
 		expect(capture!.width).toBeGreaterThan(voice!.width * 2);
 		expect(voice!.x + voice!.width).toBeLessThanOrEqual(viewport.width);
+		const captureColor = await page
+			.getByRole("button", { name: "Take a photo" })
+			.evaluate((button) => getComputedStyle(button).color);
+		await expect(
+			page.getByRole("button", { name: "Enable voice capture" }),
+		).toHaveCSS("color", captureColor);
+		const automaticButton = page.getByRole("button", {
+			name: "Automatic capture",
+		});
+		if ((await automaticButton.getAttribute("aria-pressed")) === "true")
+			await automaticButton.click();
+		await expect(automaticButton).toHaveCSS("color", captureColor);
 		const preview = await page.locator(".preview").boundingBox();
-		expect(preview?.x).toBe(0);
-		expect(preview?.y).toBe(0);
-		expect(preview?.width).toBe(viewport.width);
-		expect(preview?.height).toBe(viewport.height);
+		const section = await page.locator(".booth-preview").boundingBox();
+		expect(section?.x).toBe(0);
+		expect(section?.y).toBe(0);
+		expect(section?.width).toBe(viewport.width);
+		expect(section?.height).toBe(viewport.height);
+		expect(preview!.width / preview!.height).toBeCloseTo(
+			viewport.frame.width / viewport.frame.height,
+			2,
+		);
+		expect(preview!.y + preview!.height).toBeLessThanOrEqual(capture!.y);
+		expect(capture!.y + capture!.height).toBeLessThanOrEqual(viewport.height);
 		await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
 
 		const closeButton = page.getByRole("button", { name: "Close photo mode" });
@@ -1525,6 +1579,7 @@ for (const viewport of [
 			page.getByRole("button", { name: "Photo mode" }),
 		).toBeVisible();
 		await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+		await expect(page.locator(".photo-mode-background")).toHaveCount(0);
 
 		await page.getByRole("button", { name: "Photo mode" }).click();
 		await page.keyboard.press("Escape");
@@ -1543,6 +1598,14 @@ for (const viewport of [
 		);
 		await page.getByRole("button", { name: "Photo mode" }).click();
 		await page.getByRole("button", { name: "Take a photo" }).click();
+		await expect(
+			page.getByRole("button", { name: "Save photo" }),
+		).toBeVisible();
+		const reviewedFrame = await page.locator(".preview").boundingBox();
+		const reviewActions = await page.locator(".actions").boundingBox();
+		expect(reviewedFrame!.y + reviewedFrame!.height).toBeLessThanOrEqual(
+			reviewActions!.y,
+		);
 		await savePhoto(page);
 		await expect(page.getByText("Saved privately for the host.")).toBeVisible({
 			timeout: 10_000,

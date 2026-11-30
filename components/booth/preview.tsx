@@ -56,6 +56,7 @@ export function BoothPreview({
 	const {
 		connected,
 		resolution,
+		background,
 		photo,
 		countdown,
 		message,
@@ -111,17 +112,31 @@ export function BoothPreview({
 
 	return (
 		<section
-			className={`preview-card booth-preview min-w-0 border-0 bg-transparent p-0
+			className={`preview-card booth-preview min-w-0 border-0 bg-transparent
 				 [box-shadow:none] ${
 						isPhotoMode
-							? "is-photo-mode absolute inset-0 z-1 block h-full w-full"
-							: "[@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:h-full [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:overflow-y-auto [@media(min-width:801px)_and_(min-height:600px)]:*:shrink-0"
+							? "is-photo-mode absolute inset-0 z-1 isolate flex h-full w-full flex-col px-3 pt-[max(12px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] *:shrink-0"
+							: "p-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:h-full [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:overflow-y-auto [@media(min-width:801px)_and_(min-height:600px)]:*:shrink-0"
 					}`}
 		>
+			{isPhotoMode && background && frameReady && (
+				<div
+					className="photo-mode-background pointer-events-none absolute inset-0 -z-1 overflow-hidden bg-black"
+					aria-hidden="true"
+				>
+					<div
+						className="absolute -inset-20 bg-repeat blur-3xl"
+						style={{
+							backgroundImage: `url(${JSON.stringify(background)})`,
+							backgroundSize: "240px auto",
+						}}
+					/>
+				</div>
+			)}
 			<div
 				className={
 					isPhotoMode
-						? "contents"
+						? "flex min-h-0 min-w-0 flex-1"
 						: "min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1 [@media(min-width:801px)_and_(min-height:600px)]:items-stretch [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
 				}
 			>

@@ -149,7 +149,6 @@
   pointer-events: none;
 }
 
-.booth-shell:has(.booth-preview.is-photo-mode)::before,
 .booth-shell:has(.booth-preview.is-photo-mode) .booth-snow {
   display: none;
 }
