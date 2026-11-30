@@ -1360,6 +1360,52 @@ test("desktop gallery has one scrolling column and repeated captures refresh new
 });
 
 for (const viewport of [
+	{ width: 1283, height: 1115 },
+	{ width: 1024, height: 600 },
+]) {
+	test(`portrait frame stays above capture controls at ${viewport.width}x${viewport.height}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize(viewport);
+		await mockFrame(page, 320, 480);
+		await page.goto("/");
+		await page.getByRole("button", { name: "Connect", exact: true }).click();
+		await expect(
+			page.getByRole("button", { name: "Take a photo" }),
+		).toBeEnabled();
+		await expect
+			.poll(() =>
+				page
+					.getByLabel("Live photo booth preview")
+					.evaluate((canvas: HTMLCanvasElement) => [
+						canvas.width,
+						canvas.height,
+					]),
+			)
+			.toEqual([320, 480]);
+
+		for (const galleryVisible of [true, false]) {
+			if (!galleryVisible)
+				await page.getByRole("button", { name: "Hide gallery" }).click();
+			const preview = (await page.locator(".preview").boundingBox())!;
+			const available = (await page
+				.locator(".preview-viewport")
+				.boundingBox())!;
+			const heading = (await page.locator(".preview-heading").boundingBox())!;
+			const actions = (await page.locator(".actions").boundingBox())!;
+			expect(preview.width / preview.height).toBeCloseTo(2 / 3, 2);
+			expect(preview.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+			expect(preview.y + preview.height).toBeLessThanOrEqual(actions.y);
+			expect(preview.height).toBeCloseTo(
+				Math.min(available.height, available.width * 1.5),
+				1,
+			);
+			expect(actions.y + actions.height).toBeLessThanOrEqual(viewport.height);
+		}
+	});
+}
+
+for (const viewport of [
 	{ width: 1920, height: 1080 },
 	{ width: 1366, height: 768 },
 	{ width: 1024, height: 600 },
@@ -1369,6 +1415,7 @@ for (const viewport of [
 	}) => {
 		test.slow();
 		await page.setViewportSize(viewport);
+		await mockFrame(page, 1920, 1080);
 		await page.goto("/");
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(
@@ -1397,9 +1444,14 @@ for (const viewport of [
 		).toBe(true);
 		const preview = await page.locator(".preview").boundingBox();
 		const heading = await page.locator(".preview-heading").boundingBox();
-		expect(heading!.x).toBeCloseTo(preview!.x, 1);
-		expect(heading!.width).toBeCloseTo(preview!.width, 1);
+		const stage = await page.locator(".preview-stage").boundingBox();
+		expect(heading!.x).toBeCloseTo(stage!.x, 1);
+		expect(heading!.width).toBeCloseTo(stage!.width, 1);
 		expect(heading!.y + heading!.height).toBeLessThanOrEqual(preview!.y);
+		const actionsBeforeCapture = await page.locator(".actions").boundingBox();
+		expect(preview!.y + preview!.height).toBeLessThanOrEqual(
+			actionsBeforeCapture!.y,
+		);
 		expect(preview!.width / preview!.height).toBeCloseTo(1920 / 1080, 2);
 		await page.getByRole("button", { name: "Take a photo" }).click();
 		await savePhoto(page);
@@ -1820,7 +1872,9 @@ test("retake pauses automatic capture until the face leaves", async ({
 		page.getByText("Automatic capture paused.", { exact: false }),
 	).toBeVisible();
 	await page.waitForTimeout(2_000);
-	await expect(page.getByRole("button", { name: "Take a photo" })).toBeEnabled();
+	await expect(
+		page.getByRole("button", { name: "Take a photo" }),
+	).toBeEnabled();
 
 	await page.evaluate(() =>
 		Object.assign(window, { showRetakeTestFace: false }),
