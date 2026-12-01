@@ -1,11 +1,11 @@
 "use client";
 
-import { Download, Images, RefreshCw, Trash } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
+import { DeletePhotosDialog } from "@/components/gallery/delete-photos-dialog";
+import { GalleryHeader } from "@/components/gallery/gallery-header";
+import { GalleryPhotoCard } from "@/components/gallery/gallery-photo-card";
 import { PhotoDialogContent } from "@/components/gallery/photo-dialog";
 import type { GalleryState } from "@/components/gallery/use-gallery";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import {
 	Carousel,
@@ -15,23 +15,7 @@ import {
 	CarouselNext,
 	CarouselPrevious,
 } from "@/components/ui/carousel";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { PrintButton } from "@/features/print/PrintButton";
+import { Dialog } from "@/components/ui/dialog";
 import { downloadPhotos } from "@/features/share/downloadPhotos";
 import { useQuota } from "@/lib/queries/account";
 import { useDeletePhoto } from "@/lib/queries/photos";
@@ -72,14 +56,10 @@ export function GalleryPhotos({
 		isPending,
 		loadError,
 		staleError,
-		isRefreshing,
 		isFetchingNextPage,
 		isFetching,
-		isStale,
-		updatedAt,
 		hasNextPage,
 		loadMore,
-		refresh,
 		failedUrls,
 		markImageFailed,
 	} = gallery;
@@ -87,6 +67,27 @@ export function GalleryPhotos({
 		.filter((photo) => selectedNames.has(photo.name))
 		.map((photo) => photo.name);
 	const viewedPhoto = photos.find((photo) => photo.name === viewedName);
+
+	function requestDeletion(names: string[]) {
+		deletion.reset();
+		setPhotosToDelete(names);
+	}
+
+	async function downloadSelected() {
+		setDownloading(true);
+		setDownloadError("");
+		try {
+			await downloadPhotos(
+				photos.filter((photo) => selectedNames.has(photo.name)),
+			);
+		} catch {
+			setDownloadError(
+				"Could not download the selected photos. Refresh photos and try again. No ZIP was saved.",
+			);
+		} finally {
+			setDownloading(false);
+		}
+	}
 
 	return (
 		<Dialog
@@ -103,82 +104,16 @@ export function GalleryPhotos({
 				)}
 				aria-label="Saved photos"
 			>
-				<div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3">
-					<div>
-						{booth && (
-							<h2 className="flex items-center gap-2">
-								<Images className="size-4" /> Gallery
-							</h2>
-						)}
-						<p role="status">
-							{isPending
-								? "Loading photos..."
-								: `${photos.length} ${photos.length === 1 ? "photo" : "photos"} loaded`}
-							{isRefreshing && " · Refreshing…"}
-						</p>
-						{updatedAt > 0 && (
-							<p className="text-xs leading-[1.5] text-[#8a9faa]">
-								Updated {new Date(updatedAt).toLocaleTimeString()}
-								{isStale && !isFetching && " · may be out of date"}
-							</p>
-						)}
-					</div>
-					<div className="flex flex-wrap gap-2">
-						{!booth && (
-							<Button
-								variant="outline"
-								disabled={
-									!selectedPhotos.length || downloading || deletion.isPending
-								}
-								aria-busy={downloading}
-								onClick={async () => {
-									setDownloading(true);
-									setDownloadError("");
-									try {
-										await downloadPhotos(
-											photos.filter((photo) => selectedNames.has(photo.name)),
-										);
-									} catch {
-										setDownloadError(
-											"Could not download the selected photos. Refresh photos and try again. No ZIP was saved.",
-										);
-									} finally {
-										setDownloading(false);
-									}
-								}}
-							>
-								<Download data-icon="inline-start" />
-								{downloading
-									? "Downloading..."
-									: `Download selected (${selectedPhotos.length})`}
-							</Button>
-						)}
-						{canDelete && (
-							<Button
-								variant="destructive"
-								disabled={
-									!selectedPhotos.length || deletion.isPending || downloading
-								}
-								onClick={() => {
-									deletion.reset();
-									setPhotosToDelete(selectedPhotos);
-								}}
-							>
-								Delete selected ({selectedPhotos.length})
-							</Button>
-						)}
-						<Button
-							variant="outline"
-							size="icon-sm"
-							aria-label="Refresh photos"
-							title="Refresh photos"
-							disabled={isFetching}
-							onClick={refresh}
-						>
-							<RefreshCw />
-						</Button>
-					</div>
-				</div>
+				<GalleryHeader
+					gallery={gallery}
+					booth={booth}
+					canDelete={canDelete}
+					selectedCount={selectedPhotos.length}
+					downloading={downloading}
+					deleting={deletion.isPending}
+					onDownload={downloadSelected}
+					onDelete={() => requestDeletion(selectedPhotos)}
+				/>
 				<div
 					ref={scrollRef}
 					className={cn(
@@ -231,132 +166,27 @@ export function GalleryPhotos({
 									key={photo.name}
 									className={booth ? "basis-2/3 pl-3 min-[801px]:pl-0" : "pl-0"}
 								>
-									<figure
-										className={cn(
-											"gallery-photo overflow-hidden rounded-xl border bg-card",
-											booth && "bg-transparent",
-										)}
-									>
-										{!booth && (
-											<div className="flex gap-2 justify-between">
-												<label
-													htmlFor={`${selectionId}-${encodeURIComponent(photo.name)}`}
-													className="flex items-center gap-2 p-2 text-xs"
-												>
-													<Checkbox
-														id={`${selectionId}-${encodeURIComponent(photo.name)}`}
-														aria-label={`Select photo ${photo.name}`}
-														checked={selectedNames.has(photo.name)}
-														disabled={deletion.isPending || downloading}
-														onCheckedChange={(checked) => {
-															setSelectedNames((previous) => {
-																const next = new Set(previous);
-																if (checked) next.add(photo.name);
-																else next.delete(photo.name);
-																return next;
-															});
-														}}
-													/>
-												</label>
-
-												{canDelete && (
-													<Button
-														variant={"ghost"}
-														size="sm"
-														aria-label="Delete"
-														disabled={deletion.isPending || downloading}
-														onClick={() => {
-															deletion.reset();
-															setPhotosToDelete([photo.name]);
-														}}
-													>
-														<Trash className="h-4 w-4 text-red-500" />
-													</Button>
-												)}
-											</div>
-										)}
-										<Tooltip disabled={!booth}>
-											<TooltipTrigger
-												render={
-													<DialogTrigger
-														render={
-															<button
-																type="button"
-																className="block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-ring"
-															/>
-														}
-														aria-label={`Open photo ${photo.name}`}
-														onClick={() => setViewedName(photo.name)}
-													/>
-												}
-											>
-												<AspectRatio ratio={3 / 2}>
-													<div className="size-full">
-														<Image
-															className="size-full object-contain"
-															src={photo.url}
-															alt={`Baby-shower memory ${photo.name}`}
-															loading={index === 0 ? "eager" : "lazy"}
-															width={1153}
-															height={768}
-															unoptimized
-															referrerPolicy="no-referrer"
-															onError={() => markImageFailed(photo.url)}
-														/>
-													</div>
-												</AspectRatio>
-											</TooltipTrigger>
-											<TooltipContent>
-												Uploaded{" "}
-												<time dateTime={photo.createdAt}>
-													{new Date(photo.createdAt).toLocaleString()}
-												</time>
-											</TooltipContent>
-										</Tooltip>
-										{(!booth || failedUrls.has(photo.url)) && (
-											<figcaption
-												className={cn(
-													"p-3 text-sm text-muted-foreground",
-													booth && "p-2 text-xs",
-												)}
-											>
-												{!booth && (
-													<div className="flex flex-wrap items-center justify-between gap-2">
-														<time
-															dateTime={photo.createdAt}
-															className="text-muted-foreground text-[10px]"
-														>
-															{new Date(photo.createdAt).toLocaleString()}
-														</time>
-														{canDelete && photo.downloadCount !== undefined && (
-															<span className="text-xs text-muted-foreground">
-																{photo.downloadCount} downloads
-															</span>
-														)}
-														<div className="flex items-center gap-2">
-															{!booth && (
-																<PrintButton
-																	src={
-																		photo.shareUrl
-																			? `${photo.shareUrl}/image`
-																			: photo.url
-																	}
-																	photoName={photo.name}
-																	disabled={failedUrls.has(photo.url)}
-																/>
-															)}
-														</div>
-													</div>
-												)}
-												{failedUrls.has(photo.url) && (
-													<p className="text-[#934b43]" role="alert">
-														Image unavailable or link expired. Refresh photos to
-														retry.
-													</p>
-												)}
-											</figcaption>
-										)}
-									</figure>
+									<GalleryPhotoCard
+										photo={photo}
+										index={index}
+										booth={booth}
+										canDelete={canDelete}
+										selectionId={selectionId}
+										selected={selectedNames.has(photo.name)}
+										busy={deletion.isPending || downloading}
+										failed={failedUrls.has(photo.url)}
+										onSelectedChange={(checked) => {
+											setSelectedNames((previous) => {
+												const next = new Set(previous);
+												if (checked) next.add(photo.name);
+												else next.delete(photo.name);
+												return next;
+											});
+										}}
+										onDelete={() => requestDeletion([photo.name])}
+										onOpen={() => setViewedName(photo.name)}
+										onImageError={() => markImageFailed(photo.url)}
+									/>
 								</CarouselItem>
 							))}
 						</CarouselContent>
@@ -367,65 +197,28 @@ export function GalleryPhotos({
 							</div>
 						)}
 					</Carousel>
-					<Dialog
-						open={canDelete && photosToDelete.length > 0}
-						onOpenChange={(open) => {
-							if (!open && !deletion.isPending) setPhotosToDelete([]);
+					<DeletePhotosDialog
+						count={photosToDelete.length}
+						canDelete={canDelete}
+						deleting={deletion.isPending}
+						error={deletion.error}
+						onClose={() => setPhotosToDelete([])}
+						onConfirm={() => {
+							deletion.mutate(photosToDelete, {
+								onSuccess: () => {
+									setSelectedNames(
+										(previous) =>
+											new Set(
+												[...previous].filter(
+													(name) => !photosToDelete.includes(name),
+												),
+											),
+									);
+									setPhotosToDelete([]);
+								},
+							});
 						}}
-					>
-						<DialogContent showCloseButton={!deletion.isPending}>
-							<DialogHeader>
-								<DialogTitle>
-									{photosToDelete.length > 1
-										? `Delete ${photosToDelete.length} selected photos?`
-										: "Delete this photo?"}
-								</DialogTitle>
-								<DialogDescription>
-									{photosToDelete.length > 1
-										? "This permanently removes the selected photos and does not restore your upload allowance."
-										: "This permanently removes the photo and does not restore your upload allowance."}
-								</DialogDescription>
-							</DialogHeader>
-							{deletion.error && (
-								<p className="text-[#934b43]" role="alert">
-									{deletion.error.message}
-								</p>
-							)}
-							<DialogFooter>
-								<DialogClose
-									disabled={deletion.isPending || !canDelete}
-									render={<Button variant="outline" />}
-								>
-									Cancel
-								</DialogClose>
-								<Button
-									variant="destructive"
-									disabled={deletion.isPending || !canDelete}
-									onClick={() => {
-										deletion.mutate(photosToDelete, {
-											onSuccess: () => {
-												setSelectedNames(
-													(previous) =>
-														new Set(
-															[...previous].filter(
-																(name) => !photosToDelete.includes(name),
-															),
-														),
-												);
-												setPhotosToDelete([]);
-											},
-										});
-									}}
-								>
-									{deletion.isPending
-										? "Deleting…"
-										: photosToDelete.length > 1
-											? "Delete selected photos"
-											: "Delete photo"}
-								</Button>
-							</DialogFooter>
-						</DialogContent>
-					</Dialog>
+					/>
 					<div className="mt-5 text-center">
 						{isFetchingNextPage && <p role="status">Loading more photos...</p>}
 						{hasNextPage && (
