@@ -104,6 +104,9 @@ export function createBoothStore(backgrounds: Backdrop[]) {
 					return {
 						...currentState,
 						...persisted,
+						// Each visit starts with the booth default, not an old frame choice.
+						background: currentState.background,
+						backgroundChosen: false,
 						autoCapture:
 							typeof persisted?.autoCapture === "boolean"
 								? persisted.autoCapture

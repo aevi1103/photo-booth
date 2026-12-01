@@ -87,7 +87,9 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 
 	useEffect(() => {
 		if (backdrops.isPending) return;
-		const { background } = store.getState();
+		const { background, backgroundChosen } = store.getState();
+		if (backgroundChosen && backgrounds.some((item) => item.url === background))
+			return;
 		const adminDefault = backgrounds.find((item) => item.isDefault);
 		const defaultUrl = adminDefault?.url ?? defaults[0]?.url ?? "";
 		if (background !== defaultUrl)
@@ -205,6 +207,7 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 				>
 					<BoothPreview
 						store={store}
+						backgrounds={backgrounds}
 						backdropError={
 							backdrops.isError ? backdrops.error.message : undefined
 						}

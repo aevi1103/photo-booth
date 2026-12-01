@@ -3,17 +3,19 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { useStore } from "zustand";
+import { FramePicker } from "@/components/booth/frame-picker";
 import type { BoothCamera } from "@/components/booth/hooks/use-booth-camera";
 import type { UploadView } from "@/components/booth/hooks/use-booth-capture";
 import { PreviewActions } from "@/components/booth/preview-actions";
 import { PreviewAlerts } from "@/components/booth/preview-alerts";
 import { PreviewStage } from "@/components/booth/preview-stage";
-import type { BoothStore } from "@/components/booth/store/store";
+import type { Backdrop, BoothStore } from "@/components/booth/store/store";
 import type { useBoothSounds } from "@/lib/use-booth-sounds";
 import type { useVoiceTrigger } from "@/lib/use-voice-trigger";
 
 type Props = {
 	store: BoothStore;
+	backgrounds: Backdrop[];
 	backdropError?: string;
 	onRetryBackdrops: () => void;
 	camera: BoothCamera;
@@ -35,6 +37,7 @@ type Props = {
 
 export function BoothPreview({
 	store,
+	backgrounds,
 	backdropError,
 	onRetryBackdrops,
 	camera,
@@ -192,6 +195,7 @@ export function BoothPreview({
 				onUpload={onUpload}
 				onPrepareSound={onPrepareSound}
 			/>
+			<FramePicker store={store} backgrounds={backgrounds} />
 		</section>
 	);
 }

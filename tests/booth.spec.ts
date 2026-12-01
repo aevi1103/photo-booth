@@ -709,7 +709,9 @@ test("booth persists preferences locally but not the active camera session", asy
 	await expect(
 		page.getByRole("combobox", { name: "Camera device" }),
 	).toHaveValue("Front camera (selfie)");
-	await expect(page.locator(".background-option")).toHaveCount(0);
+	await expect(
+		page.getByRole("region", { name: "Choose a frame" }),
+	).toBeVisible();
 	await expect(page.getByText("LIVE", { exact: true })).toHaveCount(0);
 	await expect(
 		page.getByRole("button", { name: "Take a photo" }),
@@ -855,7 +857,7 @@ test("the shared default overrides personal choices and ignores a late bundled f
 		.toBe("/shared.png");
 	await expect(
 		page.getByRole("region", { name: "Choose a frame" }),
-	).toHaveCount(0);
+	).toBeVisible();
 });
 
 test("leaving the booth releases the active webcam track", async ({ page }) => {
@@ -1140,7 +1142,9 @@ test("gallery carousel swipes between photos on mobile and opens an accessible v
 	await page.keyboard.press("Escape");
 	await expect(dialog).toBeHidden();
 	await expect(second).toBeFocused();
-	await expect(page.locator(".background-option")).toHaveCount(0);
+	await expect(
+		page.getByRole("region", { name: "Choose a frame" }),
+	).toBeVisible();
 	expect(
 		await page.evaluate(
 			() => document.documentElement.scrollWidth <= innerWidth,
@@ -2262,7 +2266,7 @@ test("the camera shows through the frame window and green keying stays optional"
 	await page.goto("/");
 	await expect(
 		page.getByRole("region", { name: "Choose a frame" }),
-	).toHaveCount(0);
+	).toBeVisible();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
 		page.getByRole("button", { name: "Take a photo" }),
@@ -2362,7 +2366,7 @@ test("booth explains when the key color is not visible to the camera", async ({
 	await expect(hint).toBeVisible({ timeout: 10_000 });
 });
 
-test("admin uploads a shared default frame and guests use it without a frame picker", async ({
+test("admin uploads a shared default frame and guests can choose other visible frames", async ({
 	page,
 	context,
 	backend,
@@ -2394,7 +2398,7 @@ test("admin uploads a shared default frame and guests use it without a frame pic
 	await page.getByRole("link", { name: "Back to booth" }).click();
 	await expect(
 		page.getByRole("region", { name: "Choose a frame" }),
-	).toHaveCount(0);
+	).toBeVisible();
 	await page.getByRole("button", { name: "Menu", exact: true }).click();
 	await page.getByRole("link", { name: "Manage backdrops" }).click();
 	await page.getByLabel("Backdrop name").fill("Garden");
@@ -2430,7 +2434,7 @@ test("admin uploads a shared default frame and guests use it without a frame pic
 	await context.addCookies([sessionCookie()]);
 	await page.goto("/");
 	const carousel = page.getByRole("region", { name: "Choose a frame" });
-	await expect(carousel).toHaveCount(0);
+	await expect(carousel).toBeVisible();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
 		page.getByRole("button", { name: "Take a photo" }),
@@ -2451,7 +2455,7 @@ test("admin uploads a shared default frame and guests use it without a frame pic
 		)
 		.toBe(true);
 	await page.setViewportSize({ width: 390, height: 844 });
-	await expect(carousel).toHaveCount(0);
+	await expect(carousel).toBeVisible();
 	expect(
 		await page.evaluate(
 			() => document.documentElement.scrollWidth <= innerWidth,
@@ -2610,7 +2614,9 @@ test("admin hides backdrops and assigns the booth default guests start from", as
 			),
 		)
 		.toContain("_garden.jpg");
-	await expect(page.locator(".background-option")).toHaveCount(0);
+	await expect(
+		page.getByRole("region", { name: "Choose a frame" }),
+	).toBeVisible();
 	await context.addCookies([sessionCookie(adminId)]);
 	await page.goto("/admin/backdrops");
 	await garden.getByRole("button", { name: "Use built-in default" }).click();

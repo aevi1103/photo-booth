@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { Booth } from "@/components/booth";
 
-async function getBackgrounds() {
+async function getFrames() {
 	"use cache";
 	// Bundled frame overlays; the camera shows through their transparent areas.
 	const entries = await readdir(path.join(process.cwd(), "public", "frames"), {
@@ -18,5 +18,5 @@ async function getBackgrounds() {
 }
 
 export default async function Home() {
-	return <Booth backgrounds={await getBackgrounds()} />;
+	return <Booth backgrounds={await getFrames()} />;
 }
