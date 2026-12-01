@@ -48,7 +48,10 @@ export function FramePicker({
 						key={item.url}
 						value={item.url}
 						aria-label={item.name}
-						className="background-option flex w-28 shrink-0 cursor-pointer flex-col gap-2 rounded-xl border-2 border-border bg-card p-2 text-card-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 data-pressed:border-primary data-pressed:bg-secondary"
+						className="background-option flex w-28 shrink-0 cursor-pointer flex-col gap-2 rounded-xl border-2 border-border bg-card
+						 p-2 text-card-foreground transition-colors hover:border-primary focus-visible:outline-2
+						  focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed
+							 disabled:opacity-60 data-pressed:border-primary data-pressed:bg-secondary"
 					>
 						<span className="relative h-28 w-full">
 							<Image
@@ -60,9 +63,6 @@ export function FramePicker({
 								loading={index === 0 ? "eager" : "lazy"}
 								unoptimized
 							/>
-						</span>
-						<span className="w-full truncate text-center text-xs">
-							{item.name}
 						</span>
 					</Toggle>
 				))}
