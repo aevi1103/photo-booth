@@ -266,6 +266,7 @@ export async function POST(request: Request) {
 		.upload(`${crypto.randomUUID()}_${name}.${extension}`, image, {
 			contentType: type,
 			upsert: false,
+			cacheControl: "31536000", // unique name, never overwritten
 		});
 	if (error) {
 		console.error("Backdrop upload failed:", error.message);

@@ -38,6 +38,17 @@ export async function proxy(request: NextRequest) {
     denied.headers.set("Cache-Control", "private, no-store");
     return denied;
   }
+  // RLS "Read own booth role" lets the session read only its own profile row.
+  const { data: profile, error: roleError } = await client.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if (roleError) console.error("Role lookup failed:", roleError.message);
+  if (profile?.role !== "user" && profile?.role !== "admin") {
+    const forbidden = request.nextUrl.pathname.startsWith("/api/")
+      ? NextResponse.json({ error: "You don't have access to this site." }, { status: 403 })
+      : NextResponse.rewrite(new URL("/forbidden", request.url), { status: 403 });
+    response.cookies.getAll().forEach((cookie) => forbidden.cookies.set(cookie));
+    forbidden.headers.set("Cache-Control", "private, no-store");
+    return forbidden;
+  }
   return response;
 }
 

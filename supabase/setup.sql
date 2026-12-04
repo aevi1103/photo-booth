@@ -79,8 +79,9 @@ grant execute on function public.allow_photo_upload() to service_role;
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  role text not null default 'user' check (role in ('user', 'admin'))
+  role text check (role in ('user', 'admin')) -- null = no access
 );
+alter table public.profiles alter column role drop default, alter column role drop not null;
 alter table public.profiles enable row level security;
 revoke all on public.profiles from anon, authenticated;
 grant select on public.profiles to authenticated;
