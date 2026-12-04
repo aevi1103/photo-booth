@@ -94,7 +94,7 @@ returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
   -- Never accept a role from user-editable OAuth metadata.
-  insert into public.profiles(id) values (new.id) on conflict (id) do nothing;
+  insert into public.profiles(id, role) values (new.id, null) on conflict (id) do nothing;
   return new;
 end;
 $$;
