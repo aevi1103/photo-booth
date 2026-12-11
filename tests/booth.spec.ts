@@ -1823,7 +1823,7 @@ test("saved preview opens without gallery refresh, pauses capture, and resets it
 		page.getByRole("button", { name: "Take a photo" }),
 	).toBeEnabled();
 	await page.getByRole("button", { name: "Take a photo" }).click();
-	await page.clock.runFor(5_100);
+	await page.clock.runFor(7_100);
 	await expect(save).toBeVisible();
 	await save.click();
 	await expect(dialog).toBeVisible();

@@ -18,7 +18,7 @@ export type UploadView = {
 	message: string;
 };
 
-const COUNTDOWN_SECONDS = 3;
+const COUNTDOWN_SECONDS = 5;
 // Lets guests see the shot land and reposition before the next box starts.
 const BETWEEN_SHOTS_MS = 1500;
 const CAMERA_NOT_READY =
