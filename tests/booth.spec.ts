@@ -25,6 +25,24 @@ async function closeSavedPreview(page: Page) {
 	await expect(dialog).toBeHidden();
 }
 
+// The booth hides its gallery column until there is at least one photo.
+async function mockOnePhoto(page: Page) {
+	await page.route("**/api/photos?offset=*", (route) =>
+		route.fulfill({
+			json: {
+				photos: [
+					{
+						name: "existing.png",
+						createdAt: new Date().toISOString(),
+						url: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+					},
+				],
+				nextOffset: null,
+			},
+		}),
+	);
+}
+
 async function mockSavedCapture(page: Page) {
 	let uploaded: Buffer | null = null;
 	await page.route("**/api/photos?offset=*", (route) =>
@@ -980,6 +998,7 @@ for (const width of [390, 1280]) {
 		page,
 	}) => {
 		await page.setViewportSize({ width, height: 900 });
+		await mockOnePhoto(page);
 		await page.goto("/");
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
@@ -1156,6 +1175,7 @@ test("desktop keeps the camera preview dominant with compact surrounding layout"
 	page,
 }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
+	await mockOnePhoto(page);
 	await page.goto("/");
 	await expect(
 		page.getByText("20 of 20 photo uploads remaining"),
@@ -1185,54 +1205,6 @@ test("desktop keeps the camera preview dominant with compact surrounding layout"
 			menu!.y + menu!.height / 2 - (photoMode!.y + photoMode!.height / 2),
 		),
 	).toBeLessThan(3);
-});
-
-test("gallery glass preserves visible background detail instead of washing it out", async ({
-	page,
-}) => {
-	await page.setViewportSize({ width: 1366, height: 768 });
-	await page.goto("/");
-	await page.addStyleTag({
-		content: `
-			.booth-snow {
-				background: repeating-linear-gradient(90deg, blue 0 12px, red 12px 24px);
-			}
-			.booth-snow canvas { visibility: hidden; }
-		`,
-	});
-	const gallery = page.getByRole("region", {
-		name: "Saved photos",
-		exact: true,
-	});
-	await expect(gallery).toBeVisible();
-	const bounds = await gallery.boundingBox();
-	if (!bounds) throw new Error("Gallery is not rendered.");
-	const screenshot = await page.screenshot({
-		clip: {
-			x: Math.floor(bounds.x) + 20,
-			y: Math.floor(bounds.y + bounds.height) - 100,
-			width: 48,
-			height: 40,
-		},
-	});
-	const contrast = await page.evaluate(
-		async (dataUrl) => {
-			const image = new Image();
-			image.src = dataUrl;
-			await image.decode();
-			const canvas = document.createElement("canvas");
-			canvas.width = image.width;
-			canvas.height = image.height;
-			const context = canvas.getContext("2d");
-			if (!context) throw new Error("Could not inspect gallery screenshot.");
-			context.drawImage(image, 0, 0);
-			const pixels = context.getImageData(0, 20, image.width, 1).data;
-			const reds = Array.from({ length: image.width }, (_, x) => pixels[x * 4]);
-			return Math.max(...reds) - Math.min(...reds);
-		},
-		`data:image/png;base64,${screenshot.toString("base64")}`,
-	);
-	expect(contrast).toBeGreaterThan(100);
 });
 
 test("desktop gallery has one scrolling column and repeated captures refresh newest first", async ({
@@ -1428,6 +1400,7 @@ for (const viewport of [
 		test.slow();
 		await page.setViewportSize(viewport);
 		await mockFrame(page, 1920, 1080);
+		await mockOnePhoto(page);
 		await page.goto("/");
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(

@@ -189,9 +189,6 @@ export function PreviewStage({
 								<strong className="font-[Georgia,serif] text-[21px] font-normal text-muted-foreground">
 									Your moment awaits
 								</strong>
-								<span className="text-[13px]">
-									Connect your camera to see the magic.
-								</span>
 								<Button
 									className="mt-2"
 									size="lg"

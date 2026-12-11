@@ -19,13 +19,13 @@ export function FramePicker({
 
 	return (
 		<section
-			className="backdrop-picker mt-4 min-w-0 in-[.is-photo-mode]:hidden"
+			className="backdrop-picker mt-4 min-w-0 in-[.is-photo-mode]:hidden [@media(min-width:801px)_and_(min-height:600px)]:order-first [@media(min-width:801px)_and_(min-height:600px)]:mt-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-36 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col"
 			aria-label="Choose a frame"
 		>
 			<h2 className="text-base font-semibold text-primary">Choose a frame</h2>
 			<ToggleGroup
 				aria-label="Available frames"
-				className="mt-2 flex gap-3 overflow-x-auto p-1"
+				className="mt-2 flex gap-3 overflow-x-auto p-1 [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:overflow-x-visible [@media(min-width:801px)_and_(min-height:600px)]:overflow-y-auto"
 				value={[background]}
 				disabled={
 					countdown !== null ||

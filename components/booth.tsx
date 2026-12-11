@@ -61,6 +61,7 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 		closeSavedPreview,
 	} = useBoothController(backgrounds);
 	const galleryVisible = useStore(store, (state) => state.galleryVisible);
+	const hasPhotos = gallery.photos.length > 0;
 
 	useEffect(() => {
 		const captureOnEnter = (event: KeyboardEvent) => {
@@ -202,7 +203,8 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 						 [.capture-shell:has(.booth-preview.is-photo-mode)_&]:h-full
 						  [.capture-shell:has(.booth-preview.is-photo-mode)_&]:w-full`,
 						galleryVisible &&
-							"min-[801px]:grid-cols-[minmax(0,1fr)_clamp(220px,20vw,300px)]",
+							hasPhotos &&
+							"min-[801px]:grid-cols-[minmax(0,1fr)_auto]",
 					)}
 				>
 					<BoothPreview
@@ -228,31 +230,39 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 						onConnect={(deviceId) => void connect(deviceId)}
 						menu={
 							<>
-								<Button
-									variant="outline"
-									size="lg"
-									aria-label={galleryVisible ? "Hide gallery" : "Show gallery"}
-									title={galleryVisible ? "Hide gallery" : "Show gallery"}
-									aria-controls="booth-gallery"
-									aria-expanded={galleryVisible}
-									onClick={() => {
-										store.setState((state) => ({
-											galleryVisible: !state.galleryVisible,
-										}));
-									}}
-								>
-									<Images data-icon="inline-start" />
-									<span className="hidden xl:inline">
-										{galleryVisible ? "Hide gallery" : "Show gallery"}
-									</span>
-								</Button>
+								{hasPhotos && (
+									<Button
+										variant="outline"
+										size="lg"
+										aria-label={
+											galleryVisible ? "Hide gallery" : "Show gallery"
+										}
+										title={galleryVisible ? "Hide gallery" : "Show gallery"}
+										aria-controls="booth-gallery"
+										aria-expanded={galleryVisible}
+										onClick={() => {
+											store.setState((state) => ({
+												galleryVisible: !state.galleryVisible,
+											}));
+										}}
+									>
+										<Images data-icon="inline-start" />
+										<span className="hidden xl:inline">
+											{galleryVisible ? "Hide gallery" : "Show gallery"}
+										</span>
+									</Button>
+								)}
 								<DrawerTrigger render={<Button variant="outline" size="lg" />}>
 									<Menu /> <span className="sr-only sm:not-sr-only">Menu</span>
 								</DrawerTrigger>
 							</>
 						}
 					/>
-					<div id="booth-gallery" className="min-w-0" hidden={!galleryVisible}>
+					<div
+						id="booth-gallery"
+						className="min-w-0"
+						hidden={!galleryVisible || !hasPhotos}
+					>
 						<GalleryPhotos gallery={gallery} layout="booth" />
 					</div>
 				</div>

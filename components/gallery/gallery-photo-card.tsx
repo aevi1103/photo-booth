@@ -45,7 +45,7 @@ export function GalleryPhotoCard({
 		<figure
 			className={cn(
 				"gallery-photo group overflow-hidden rounded-lg border bg-card transition duration-300 ease-out motion-safe:hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_8px_30px_-6px] hover:shadow-primary/40",
-				booth && "bg-transparent",
+				booth && "mx-auto w-fit border-0 bg-transparent",
 			)}
 		>
 			{!booth && (
@@ -91,7 +91,10 @@ export function GalleryPhotoCard({
 					}
 				>
 					<Image
-						className="block h-auto w-full transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+						className={cn(
+							"mx-auto block h-auto max-h-56 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]",
+							booth ? "w-auto max-w-full" : "w-full object-contain",
+						)}
 						src={photo.url}
 						alt={`Photo booth memory ${photo.name}`}
 						loading={index === 0 ? "eager" : "lazy"}

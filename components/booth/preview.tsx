@@ -118,68 +118,76 @@ export function BoothPreview({
 				 [box-shadow:none] ${
 						isPhotoMode
 							? "is-photo-mode absolute inset-0 z-1 isolate flex h-full w-full flex-col px-3 pt-[max(12px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] *:shrink-0"
-							: "p-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:h-full [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:overflow-y-auto [@media(min-width:801px)_and_(min-height:600px)]:*:shrink-0"
+							: "p-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:h-full [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
 					}`}
 		>
 			<div
 				className={
 					isPhotoMode
-						? "flex min-h-0 min-w-0 flex-1"
-						: "min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1 [@media(min-width:801px)_and_(min-height:600px)]:items-stretch [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
+						? "flex min-h-0 min-w-0 flex-1 flex-col *:shrink-0"
+						: "min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:overflow-y-auto [@media(min-width:801px)_and_(min-height:600px)]:*:shrink-0"
 				}
 			>
-				<PreviewStage
-					store={store}
-					camera={camera}
-					canvasRef={canvasRef}
+				<div
+					className={
+						isPhotoMode
+							? "flex min-h-0 min-w-0 flex-1"
+							: "min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1 [@media(min-width:801px)_and_(min-height:600px)]:items-stretch [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
+					}
+				>
+					<PreviewStage
+						store={store}
+						camera={camera}
+						canvasRef={canvasRef}
+						connected={connected}
+						resolution={resolution}
+						photo={photo}
+						countdown={countdown}
+						frameSize={frameSize}
+						frameOpenings={frameOpenings}
+						shotIndex={shotIndex}
+						settings={settings}
+						capturing={capturing}
+						autoCaptureEnabled={autoCaptureEnabled}
+						isPhotoMode={isPhotoMode}
+						frameStyle={frameStyle}
+						onConnect={onConnect}
+						onEnterPhotoMode={enterPhotoMode}
+						onExitPhotoMode={exitPhotoMode}
+						menu={menu}
+					/>
+				</div>
+				<PreviewAlerts
 					connected={connected}
-					resolution={resolution}
 					photo={photo}
-					countdown={countdown}
-					frameSize={frameSize}
-					frameOpenings={frameOpenings}
-					shotIndex={shotIndex}
 					settings={settings}
+					keyDetected={keyDetected}
+					backdropError={backdropError}
+					message={message}
+					frameError={frameError}
+					soundError={sounds.error}
+					onRetryBackdrops={onRetryBackdrops}
+				/>
+				<PreviewActions
+					store={store}
+					photo={photo}
+					connected={connected}
+					frameReady={frameReady}
+					canCapture={canCapture}
 					capturing={capturing}
-					autoCaptureEnabled={autoCaptureEnabled}
 					isPhotoMode={isPhotoMode}
-					frameStyle={frameStyle}
-					onConnect={onConnect}
-					onEnterPhotoMode={enterPhotoMode}
-					onExitPhotoMode={exitPhotoMode}
-					menu={menu}
+					autoCaptureEnabled={autoCaptureEnabled}
+					autoCapture={autoCapture}
+					voice={voice}
+					upload={upload}
+					onCapture={onCapture}
+					onDiscard={onDiscard}
+					onSave={onSave}
+					onRetake={onRetake}
+					onUpload={onUpload}
+					onPrepareSound={onPrepareSound}
 				/>
 			</div>
-			<PreviewAlerts
-				connected={connected}
-				photo={photo}
-				settings={settings}
-				keyDetected={keyDetected}
-				backdropError={backdropError}
-				message={message}
-				frameError={frameError}
-				soundError={sounds.error}
-				onRetryBackdrops={onRetryBackdrops}
-			/>
-			<PreviewActions
-				store={store}
-				photo={photo}
-				connected={connected}
-				frameReady={frameReady}
-				canCapture={canCapture}
-				capturing={capturing}
-				isPhotoMode={isPhotoMode}
-				autoCaptureEnabled={autoCaptureEnabled}
-				autoCapture={autoCapture}
-				voice={voice}
-				upload={upload}
-				onCapture={onCapture}
-				onDiscard={onDiscard}
-				onSave={onSave}
-				onRetake={onRetake}
-				onUpload={onUpload}
-				onPrepareSound={onPrepareSound}
-			/>
 			<FramePicker store={store} backgrounds={backgrounds} />
 		</section>
 	);

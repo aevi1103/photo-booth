@@ -88,7 +88,7 @@ export function PreviewActions({
 }) {
 	return (
 		<>
-			<div className="actions relative z-10 mt-5 flex shrink-0 flex-wrap justify-center gap-2.5 min-[801px]:mt-3 [&_a]:min-h-11.5 [&_a]:rounded-[10px] [&_a]:px-[clamp(8px,2vw,23px)] [&_[data-slot=button]]:min-h-[46px] [&_[data-slot=button]]:rounded-[10px] [&_[data-slot=button]]:px-[clamp(8px,2vw,23px)]">
+			<div className="actions relative z-10 mt-5 flex shrink-0 flex-wrap justify-center gap-2.5 min-[801px]:mt-3 [&_a]:min-h-11.5 [&_a]:px-[clamp(8px,2vw,23px)] [&_[data-slot=button]]:min-h-[46px] [&_[data-slot=button]]:px-[clamp(8px,2vw,23px)]">
 				{!photo ? (
 					<Button
 						size="lg"
@@ -152,7 +152,7 @@ export function PreviewActions({
 					variant={voice.status === "off" ? "default" : "secondary"}
 					size="icon-lg"
 					type="button"
-					className="size-20 cursor-pointer !p-0"
+					className={`${photo ? "size-14" : "size-20"} cursor-pointer !p-0`}
 					aria-pressed={voice.status !== "off"}
 					aria-label={
 						voice.status === "off"
@@ -215,7 +215,7 @@ export function PreviewActions({
 			</p>
 			{voice.error && (
 				<p
-					className="mt-3.5 rounded-[9px] bg-destructive/10 p-[11px] text-[13px] text-destructive"
+					className="mt-3.5 rounded-lg bg-destructive/10 p-[11px] text-[13px] text-destructive"
 					role="alert"
 				>
 					{voice.error}
@@ -225,7 +225,7 @@ export function PreviewActions({
 				<div
 					className={
 						isPhotoMode
-							? "mt-3 rounded-xl bg-background/90 p-3 text-center text-xs text-foreground"
+							? "mt-3 rounded-lg bg-background/90 p-3 text-center text-xs text-foreground"
 							: "mt-[13px] text-center text-xs text-muted-foreground"
 					}
 				>

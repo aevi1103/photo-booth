@@ -100,7 +100,7 @@ export function GalleryPhotos({
 				className={cn(
 					"min-w-0 rounded-lg border bg-card p-5 text-card-foreground",
 					booth &&
-						"booth-gallery flex flex-col gap-3 border-border/50 bg-card/15 p-3 shadow-sm backdrop-blur-[2px] min-[801px]:h-[calc(100dvh-24px)] [.capture-shell:has(.booth-preview.is-photo-mode)_&]:hidden",
+						"booth-gallery flex flex-col gap-3 rounded-none border-0 bg-transparent p-0 min-[801px]:h-[calc(100dvh-24px)] [.capture-shell:has(.booth-preview.is-photo-mode)_&]:hidden",
 				)}
 				aria-label="Saved photos"
 			>

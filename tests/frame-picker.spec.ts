@@ -40,7 +40,14 @@ for (const viewport of [
 		const captureBox = await capture.boundingBox();
 		if (!pickerBox || !captureBox)
 			throw new Error("Booth controls are missing.");
-		expect(pickerBox.y).toBeGreaterThan(captureBox.y + captureBox.height);
+		if (viewport.width >= 801 && viewport.height >= 600) {
+			// Desktop: frames sit in a column to the left of the preview.
+			const previewBox = await page.locator(".preview").boundingBox();
+			if (!previewBox) throw new Error("Preview is missing.");
+			expect(pickerBox.x + pickerBox.width).toBeLessThanOrEqual(previewBox.x);
+		} else {
+			expect(pickerBox.y).toBeGreaterThan(captureBox.y + captureBox.height);
+		}
 		await frames.nth(1).click();
 		await expect(frames.nth(1)).toHaveAttribute("aria-pressed", "true");
 		await expect(frames.first()).toHaveAttribute("aria-pressed", "false");
