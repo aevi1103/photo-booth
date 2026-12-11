@@ -404,24 +404,13 @@ for (const viewport of [
 		await page.getByRole("option", { name: "Rear camera" }).click();
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		const captureButton = await page
-			.getByRole("button", { name: "Take a photo" })
-			.boundingBox();
-		const voiceButton = await page
-			.getByRole("button", { name: "Enable voice capture" })
+			.getByRole("button", { name: "Capture", exact: true })
 			.boundingBox();
 		expect(captureButton).not.toBeNull();
-		expect(voiceButton).not.toBeNull();
-		expect(captureButton!.y).toBe(voiceButton!.y);
-		expect(captureButton!.width).toBeGreaterThan(voiceButton!.width * 2);
-		expect(captureButton!.height).toBeGreaterThanOrEqual(80);
-		expect(voiceButton!.width).toBeGreaterThanOrEqual(44);
-		expect(voiceButton!.height).toBeGreaterThanOrEqual(44);
-		await expect(
-			page.getByRole("button", { name: "Enable voice capture" }),
-		).toHaveText("");
+		expect(captureButton!.height).toBeGreaterThanOrEqual(96);
 		const state = await page.evaluate(() => {
 			const state = (
 				window as Window & {
@@ -475,7 +464,7 @@ for (const viewport of [
 				() => document.documentElement.scrollWidth <= window.innerWidth,
 			),
 		).toBe(true);
-		await page.getByRole("button", { name: "Take a photo" }).click();
+		await page.getByRole("button", { name: "Capture", exact: true }).click();
 		await expect(
 			page.getByRole("combobox", { name: "Camera device" }),
 		).toBeDisabled();
@@ -545,7 +534,7 @@ for (const [width, height] of [
 		await expect(page.locator("video")).toHaveCount(0);
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		await expect
 			.poll(() =>
@@ -560,7 +549,7 @@ for (const [width, height] of [
 		const bounds = await page.locator(".preview").boundingBox();
 		expect(bounds!.width / bounds!.height).toBeCloseTo(width / height, 2);
 		await expect.poll(() => compositionMatches(page, opening)).toBe(true);
-		await page.getByRole("button", { name: "Take a photo" }).click();
+		await page.getByRole("button", { name: "Capture", exact: true }).click();
 		await savePhoto(page);
 		const photo = page.getByAltText("Photo booth memory captured.jpg");
 		await expect(photo).toBeVisible({ timeout: 10_000 });
@@ -581,7 +570,7 @@ test("portrait photo mode contains the entire default frame on mobile", async ({
 	await page.goto("/");
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	const original = await page
 		.locator("video")
@@ -632,7 +621,7 @@ for (const kind of ["opaque", "transparent"] as const) {
 		await page.goto("/");
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		await expect.poll(() => compositionMatches(page, opening)).toBe(true);
 		expect(
@@ -685,13 +674,13 @@ test("frame load failures block capture and refreshing a repaired frame recovers
 		page.getByRole("alert").filter({ hasText: "Could not load that frame" }),
 	).toBeVisible();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeDisabled();
 	await page.unroute("**/frames/baby-shower.png");
 	await page.reload();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	await expect(
 		page.getByRole("alert").filter({ hasText: "Could not load that frame" }),
@@ -719,7 +708,7 @@ test("booth persists preferences locally but not the active camera session", asy
 		.toContain('"deviceId":"facing:user"');
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 
 	await page.reload();
@@ -732,7 +721,7 @@ test("booth persists preferences locally but not the active camera session", asy
 	).toBeVisible();
 	await expect(page.getByText("LIVE", { exact: true })).toHaveCount(0);
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeDisabled();
 });
 
@@ -751,7 +740,7 @@ test("mirror is off by default, even over an old saved choice, and turning it on
 	await page.goto("/");
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	const cameraColors = () =>
 		page
@@ -846,7 +835,7 @@ test("the shared default overrides personal choices and ignores a late bundled f
 	await expect.poll(() => requested).toBe(true);
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	const response = page.waitForResponse((response) =>
 		response.url().endsWith("/frames/baby-shower.png"),
@@ -882,7 +871,7 @@ test("leaving the booth releases the active webcam track", async ({ page }) => {
 	await page.goto("/");
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	const track = await page
 		.locator("video")
@@ -899,11 +888,11 @@ test("leaving the booth releases the active webcam track", async ({ page }) => {
 	expect(await track.evaluate((track) => track.readyState)).toBe("ended");
 	await page.getByRole("link", { name: "Back to booth", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeDisabled();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 });
 
@@ -1040,7 +1029,7 @@ for (const width of [390, 1280]) {
 			.poll(async () => (await preview.boundingBox())!.width)
 			.toBeCloseTo(originalWidth, 1);
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		await menu.click();
 		await expect(
@@ -1099,13 +1088,10 @@ test("mobile puts booth first with camera and menu controls in the preview", asy
 			menu!.y + menu!.height / 2 - (photoMode!.y + photoMode!.height / 2),
 		),
 	).toBeLessThan(3);
-	await expect(
-		page.getByRole("button", { name: "Enable voice capture" }),
-	).toHaveAttribute("aria-pressed", "false");
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 });
 
@@ -1307,7 +1293,7 @@ test("desktop gallery has one scrolling column and repeated captures refresh new
 				.click();
 			await expect(gallery).toBeHidden();
 		}
-		await page.getByRole("button", { name: "Take a photo" }).click();
+		await page.getByRole("button", { name: "Capture", exact: true }).click();
 		await savePhoto(page);
 		await closeSavedPreview(page);
 		if (number === 2) {
@@ -1322,7 +1308,7 @@ test("desktop gallery has one scrolling column and repeated captures refresh new
 			gallery.getByRole("button", { name: `Open photo capture-${number}.jpg` }),
 		).toBeVisible({ timeout: 10_000 });
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		await expect(
 			cards
@@ -1347,12 +1333,11 @@ for (const viewport of [
 		await page.goto("/");
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
-		await expect(page.getByRole("button", { name: "Take a photo" })).toHaveCSS(
-			"font-size",
-			"20px",
-		);
+		await expect(
+			page.getByRole("button", { name: "Capture", exact: true }),
+		).toHaveCSS("font-size", "20px");
 		await expect
 			.poll(() =>
 				page
@@ -1374,7 +1359,7 @@ for (const viewport of [
 			const heading = (await page.locator(".preview-heading").boundingBox())!;
 			const actions = (await page.locator(".actions").boundingBox())!;
 			const capture = (await page
-				.getByRole("button", { name: "Take a photo" })
+				.getByRole("button", { name: "Capture", exact: true })
 				.boundingBox())!;
 			expect(capture.height).toBeGreaterThanOrEqual(80);
 			expect(preview.width / preview.height).toBeCloseTo(2 / 3, 2);
@@ -1404,7 +1389,7 @@ for (const viewport of [
 		await page.goto("/");
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		for (const selector of [
 			".booth-preview",
@@ -1438,7 +1423,7 @@ for (const viewport of [
 			actionsBeforeCapture!.y,
 		);
 		expect(preview!.width / preview!.height).toBeCloseTo(1920 / 1080, 2);
-		await page.getByRole("button", { name: "Take a photo" }).click();
+		await page.getByRole("button", { name: "Capture", exact: true }).click();
 		await savePhoto(page);
 		await expect(page.getByText("Saved privately for the host.")).toBeVisible({
 			timeout: 10_000,
@@ -1447,7 +1432,7 @@ for (const viewport of [
 		const actions = await page.locator(".actions").boundingBox();
 		expect(actions!.y + actions!.height).toBeLessThanOrEqual(viewport.height);
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		await page.getByRole("button", { name: "Menu", exact: true }).click();
 		await expect(
@@ -1486,33 +1471,20 @@ for (const viewport of [
 		await expect(page.locator(".hero")).toBeHidden();
 		await expect(page.locator(".controls-card")).toHaveCount(0);
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
-		).toBeVisible();
-		await expect(
-			page.getByRole("button", { name: "Enable voice capture" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeVisible();
 		const capture = await page
-			.getByRole("button", { name: "Take a photo" })
-			.boundingBox();
-		const voice = await page
-			.getByRole("button", { name: "Enable voice capture" })
+			.getByRole("button", { name: "Capture", exact: true })
 			.boundingBox();
 		const automatic = await page
 			.getByRole("button", { name: "Automatic capture" })
 			.boundingBox();
-		expect(capture!.y).toBe(voice!.y);
-		expect(voice!.height).toBe(capture!.height);
 		expect(automatic!.height).toBe(capture!.height);
-		expect(voice!.width).toBe(voice!.height);
 		expect(automatic!.width).toBe(automatic!.height);
-		expect(capture!.width).toBeGreaterThan(voice!.width * 2);
-		expect(voice!.x + voice!.width).toBeLessThanOrEqual(viewport.width);
+		expect(automatic!.x + automatic!.width).toBeLessThanOrEqual(viewport.width);
 		const captureColor = await page
-			.getByRole("button", { name: "Take a photo" })
+			.getByRole("button", { name: "Capture", exact: true })
 			.evaluate((button) => getComputedStyle(button).color);
-		await expect(
-			page.getByRole("button", { name: "Enable voice capture" }),
-		).toHaveCSS("color", captureColor);
 		const automaticButton = page.getByRole("button", {
 			name: "Automatic capture",
 		});
@@ -1558,7 +1530,7 @@ for (const viewport of [
 			/is-photo-mode/,
 		);
 		await page.getByRole("button", { name: "Photo mode" }).click();
-		await page.getByRole("button", { name: "Take a photo" }).click();
+		await page.getByRole("button", { name: "Capture", exact: true }).click();
 		await expect(
 			page.getByRole("button", { name: "Save photo" }),
 		).toBeVisible();
@@ -1575,7 +1547,7 @@ for (const viewport of [
 		await expect(page.locator(".booth-gallery")).toBeHidden();
 		await expect(page.locator(".booth-preview")).toHaveClass(/is-photo-mode/);
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		await page.keyboard.press("Escape");
 		await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
@@ -1606,7 +1578,7 @@ for (const name of ["NotAllowedError", "NotFoundError", "NotReadableError"]) {
 			page.getByRole("button", { name: "Connect", exact: true }),
 		).toBeEnabled();
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeDisabled();
 		await page.evaluate(() => {
 			navigator.mediaDevices.getUserMedia = async () => {
@@ -1619,7 +1591,7 @@ for (const name of ["NotAllowedError", "NotFoundError", "NotReadableError"]) {
 		});
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		await expect(page.getByRole("alert").filter({ hasText: text })).toHaveCount(
 			0,
@@ -1729,9 +1701,9 @@ test("camera interruption mid-sequence resets every box and reconnect restores c
 	await page.goto("/");
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	const progress = page.locator(".preview").getByRole("status");
 	await expect(progress).toHaveText("Photo 2 of 3", { timeout: 10_000 });
 	await page.locator("video").evaluate((video: HTMLVideoElement) => {
@@ -1745,7 +1717,7 @@ test("camera interruption mid-sequence resets every box and reconnect restores c
 	).toBeVisible();
 	await expect(progress).toHaveCount(0);
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeDisabled();
 	await expect(
 		page.getByRole("button", { name: "Connect", exact: true }),
@@ -1764,7 +1736,7 @@ test("camera interruption mid-sequence resets every box and reconnect restores c
 	await expect(page.getByRole("button", { name: "Save photo" })).toHaveCount(0);
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	await expect
 		.poll(() => boxColors(page))
@@ -1787,7 +1759,7 @@ test("saved preview opens without gallery refresh, pauses capture, and resets it
 	await page.getByRole("button", { name: "Hide gallery" }).click();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await page.getByRole("button", { name: "Photo mode" }).click();
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await expect(page.getByRole("dialog", { name: "Photo memory" })).toHaveCount(
 		0,
 	);
@@ -1808,7 +1780,8 @@ test("saved preview opens without gallery refresh, pauses capture, and resets it
 		dialog.getByRole("region", { name: "Scan to download" }),
 	).toBeVisible();
 	const capture = page.getByRole("button", {
-		name: "Take a photo",
+		name: "Capture",
+		exact: true,
 		includeHidden: true,
 	});
 	await expect(capture).toBeDisabled();
@@ -1820,9 +1793,9 @@ test("saved preview opens without gallery refresh, pauses capture, and resets it
 	await page.clock.runFor(200);
 	await expect(dialog).toBeHidden();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await page.clock.runFor(7_100);
 	await expect(save).toBeVisible();
 	await save.click();
@@ -1835,7 +1808,7 @@ test("saved preview opens without gallery refresh, pauses capture, and resets it
 	await page.clock.runFor(200);
 	await expect(dialog).toBeHidden();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	await page.evaluate(() => {
 		if (document.activeElement instanceof HTMLElement)
@@ -1890,14 +1863,14 @@ test("retake pauses automatic capture until the face leaves", async ({
 	await page.getByRole("button", { name: "Retake" }).focus();
 	await page.keyboard.press("Enter");
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	await expect(
 		page.getByText("Automatic capture paused.", { exact: false }),
 	).toBeVisible();
 	await page.waitForTimeout(2_000);
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 
 	await page.evaluate(() =>
@@ -1912,7 +1885,7 @@ test("retake pauses automatic capture until the face leaves", async ({
 	});
 	await page.getByRole("button", { name: "Retake" }).focus();
 	await page.keyboard.press("Enter");
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await expect(page.getByRole("button", { name: "Get ready" })).toBeDisabled();
 });
 
@@ -1931,7 +1904,7 @@ test("three-box frame shoots each box in turn, then reviews, retakes and saves o
 	await page.getByRole("button", { name: "Automatic capture" }).click();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
-	const capture = page.getByRole("button", { name: "Take a photo" });
+	const capture = page.getByRole("button", { name: "Capture", exact: true });
 	await expect(capture).toBeEnabled();
 	// Only the next box shows the (mirrored) camera; the rest stay empty.
 	await expect
@@ -2053,11 +2026,11 @@ for (const failure of ["unconfigured", "offline"]) {
 		await page.goto("/");
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
 		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
+			page.getByRole("button", { name: "Capture", exact: true }),
 		).toBeEnabled();
 		if (failure === "offline")
 			await page.getByRole("button", { name: "Photo mode" }).click();
-		await page.getByRole("button", { name: "Take a photo" }).click();
+		await page.getByRole("button", { name: "Capture", exact: true }).click();
 		await savePhoto(page);
 		await expect(
 			page.getByRole("alert").filter({ hasText: "Not saved online:" }),
@@ -2099,9 +2072,9 @@ test("oversized captures offer download without sending a request to Vercel", as
 	await page.goto("/");
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await savePhoto(page);
 	await expect(
 		page.getByRole("alert").filter({ hasText: "4 MB upload limit" }),
@@ -2127,17 +2100,17 @@ test("saving prevents another capture and an unconfirmed save can be discarded",
 	await page.goto("/");
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await savePhoto(page);
 	await expect(page.getByText("Saving photo…")).toBeVisible({
 		timeout: 10_000,
 	});
 	await expect(page.getByRole("button", { name: "Saving…" })).toBeDisabled();
-	await expect(page.getByRole("button", { name: "Take a photo" })).toHaveCount(
-		0,
-	);
+	await expect(
+		page.getByRole("button", { name: "Capture", exact: true }),
+	).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Discard photo" })).toHaveCount(
 		0,
 	);
@@ -2156,7 +2129,7 @@ test("saving prevents another capture and an unconfirmed save can be discarded",
 	).toBeEnabled();
 	await page.getByRole("button", { name: "Discard photo" }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	await expect(page.getByAltText("A photo booth moment")).toHaveCount(0);
 });
@@ -2182,9 +2155,9 @@ test("saving optimistically reserves one upload and rolls back when the save fai
 	).toBeVisible();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await savePhoto(page);
 	await expect(page.getByText("Saving photo…")).toBeVisible({
 		timeout: 10_000,
@@ -2226,7 +2199,7 @@ test("the camera shows through the frame window and green keying stays optional"
 	).toBeVisible();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	const sample = () =>
 		page
@@ -2265,7 +2238,7 @@ test("the camera shows through the frame window and green keying stays optional"
 	await page.reload();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	await expect
 		.poll(async () => {
@@ -2310,7 +2283,7 @@ test("booth explains when the key color is not visible to the camera", async ({
 	});
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	await expect(hint).toBeVisible({ timeout: 10_000 });
 	await page.evaluate(() => {
@@ -2394,7 +2367,7 @@ test("admin uploads a shared default frame and guests can choose other visible f
 	await expect(carousel).toBeVisible();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
 	await expect
 		.poll(() =>
@@ -2597,141 +2570,6 @@ test("admin hides backdrops and assigns the booth default guests start from", as
 		.toBe("/frames/baby-shower.png");
 });
 
-for (const interim of [false, true]) {
-	test(`voice capture starts one countdown and can capture again after saving (${interim ? "interim" : "final"} results)`, async ({
-		page,
-	}) => {
-		test.slow();
-		await page.addInitScript(() => {
-			class FakeRecognition {
-				continuous = false;
-				interimResults = false;
-				lang = "";
-				onstart: (() => void) | null = null;
-				onresult: ((event: object) => void) | null = null;
-				onerror: ((event: object) => void) | null = null;
-				onend: (() => void) | null = null;
-				start() {
-					this.onstart?.();
-				}
-				abort() {
-					this.onend?.();
-				}
-				constructor() {
-					Object.assign(window, { fakeRecognition: this });
-				}
-			}
-			Object.assign(window, {
-				SpeechRecognition: FakeRecognition,
-				webkitSpeechRecognition: FakeRecognition,
-			});
-		});
-		await page.route("**/api/photos", (route) =>
-			route.fulfill({ json: savedResponse(route.request().postDataBuffer()) }),
-		);
-		await page.goto("/");
-		await page.getByRole("button", { name: "Connect", exact: true }).click();
-		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
-		).toBeEnabled();
-		const inactiveBackground = await page
-			.getByRole("button", { name: "Enable voice capture" })
-			.evaluate((button) => getComputedStyle(button).backgroundColor);
-		await page.getByRole("button", { name: "Enable voice capture" }).click();
-		await expect(
-			page.getByRole("status").filter({ hasText: "Listening for" }),
-		).toBeVisible();
-		await expect(
-			page.getByRole("button", { name: "Stop voice capture" }),
-		).toHaveAttribute("aria-pressed", "true");
-		await expect
-			.poll(() =>
-				page
-					.getByRole("button", { name: "Stop voice capture" })
-					.evaluate((button) => getComputedStyle(button).backgroundColor),
-			)
-			.not.toBe(inactiveBackground);
-		let resultIndex = 0;
-		const speak = async (text: string, isFinal = true) => {
-			await page.evaluate(
-				({ transcript, isFinal, resultIndex }) => {
-					const recognition = (
-						window as Window & {
-							fakeRecognition?: { onresult: (event: object) => void };
-						}
-					).fakeRecognition;
-					if (!recognition) throw new Error("Fake recognition not initialized");
-					recognition.onresult({
-						resultIndex,
-						results: Array.from({ length: resultIndex + 1 }, () => ({
-							isFinal,
-							0: { transcript },
-						})),
-					});
-				},
-				{ transcript: text, isFinal, resultIndex },
-			);
-			if (isFinal) resultIndex++;
-		};
-		expect(
-			await page.evaluate(
-				() =>
-					(window as Window & { fakeRecognition?: { interimResults: boolean } })
-						.fakeRecognition?.interimResults,
-			),
-		).toBe(true);
-		await speak("recaptured");
-		await expect(
-			page.getByRole("status").filter({ hasText: "Heard: “recaptured”" }),
-		).toBeVisible();
-		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
-		).toBeEnabled();
-		await speak("Capture!", !interim);
-		await speak("capture", !interim);
-		await expect(
-			page.getByRole("button", { name: "Get ready" }),
-		).toBeDisabled();
-		await savePhoto(page);
-		await expect(page.getByText("Saved privately for the host.")).toBeVisible({
-			timeout: 10_000,
-		});
-		const preview = page.getByRole("dialog", { name: "Photo memory" });
-		await expect(preview).toBeVisible();
-		await speak("capture", !interim);
-		await expect(
-			page.getByRole("button", { name: "Take a photo", includeHidden: true }),
-		).toBeDisabled();
-		await closeSavedPreview(page);
-		await expect(
-			page.getByRole("button", { name: "Take a photo" }),
-		).toBeEnabled();
-		if (interim) {
-			await speak("capture");
-			await expect(
-				page.getByRole("button", { name: "Take a photo" }),
-			).toBeEnabled();
-		}
-		await speak("capture");
-		await savePhoto(page);
-		await expect(page.getByText("Saved privately for the host.")).toBeVisible({
-			timeout: 10_000,
-		});
-		await closeSavedPreview(page);
-		await page.getByRole("button", { name: "Stop voice capture" }).click();
-		await expect(page.getByText("Voice control is off.")).toBeVisible();
-		const audio = await page.evaluate(
-			() =>
-				(window as Window & { boothAudioEvents?: { kind: string }[] })
-					.boothAudioEvents,
-		);
-		expect(audio?.filter((event) => event.kind === "countdown")).toHaveLength(
-			18,
-		);
-		expect(audio?.filter((event) => event.kind === "shutter")).toHaveLength(6);
-	});
-}
-
 test("audio failure is explicit but does not prevent capture and saving", async ({
 	page,
 }) => {
@@ -2754,159 +2592,13 @@ test("audio failure is explicit but does not prevent capture and saving", async 
 		page.getByRole("alert").filter({ hasText: "Sound is unavailable" }),
 	).toBeVisible();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeEnabled();
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await savePhoto(page);
 	await expect(page.getByText("Saved privately for the host.")).toBeVisible({
 		timeout: 10_000,
 	});
-});
-
-test("voice control reports microphone errors and remains optional", async ({
-	page,
-}) => {
-	await page.addInitScript(() => {
-		class DeniedRecognition {
-			onerror: ((event: object) => void) | null = null;
-			start() {
-				this.onerror?.({ error: "not-allowed" });
-			}
-			abort() {}
-		}
-		Object.assign(window, {
-			SpeechRecognition: DeniedRecognition,
-			webkitSpeechRecognition: DeniedRecognition,
-		});
-	});
-	await page.goto("/");
-	await page.getByRole("button", { name: "Enable voice capture" }).click();
-	await expect(
-		page.getByRole("alert").filter({ hasText: "permission was denied" }),
-	).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Enable voice capture" }),
-	).toBeVisible();
-});
-
-test("voice control retries a network failure and reports a useful error", async ({
-	page,
-}) => {
-	await page.addInitScript(() => {
-		class NetworkRecognition {
-			onerror: ((event: object) => void) | null = null;
-			onend: (() => void) | null = null;
-			starts = 0;
-			start() {
-				this.starts++;
-				queueMicrotask(() => {
-					this.onerror?.({ error: "network" });
-					this.onend?.();
-				});
-			}
-			abort() {
-				this.onend?.();
-			}
-			constructor() {
-				Object.assign(window, { fakeRecognition: this });
-			}
-		}
-		Object.assign(window, {
-			SpeechRecognition: NetworkRecognition,
-			webkitSpeechRecognition: NetworkRecognition,
-		});
-	});
-	await page.goto("/");
-	await page.getByRole("button", { name: "Enable voice capture" }).click();
-	await expect(
-		page.getByRole("status").filter({ hasText: "Retrying" }),
-	).toBeVisible();
-	await expect(
-		page.getByRole("alert").filter({ hasText: "speech service" }),
-	).toBeVisible({ timeout: 10_000 });
-	expect(
-		await page.evaluate(
-			() =>
-				(window as Window & { fakeRecognition?: { starts: number } })
-					.fakeRecognition?.starts,
-		),
-	).toBe(3);
-	await expect(
-		page.getByRole("button", { name: "Enable voice capture" }),
-	).toBeVisible();
-});
-
-test("voice control restarts after recognition ends and stops when requested", async ({
-	page,
-}) => {
-	await page.addInitScript(() => {
-		class FakeRecognition {
-			onstart: (() => void) | null = null;
-			onend: (() => void) | null = null;
-			starts = 0;
-			start() {
-				this.starts++;
-				this.onstart?.();
-			}
-			abort() {
-				this.onend?.();
-			}
-			constructor() {
-				Object.assign(window, { fakeRecognition: this });
-			}
-		}
-		Object.assign(window, {
-			SpeechRecognition: FakeRecognition,
-			webkitSpeechRecognition: FakeRecognition,
-		});
-	});
-	await page.goto("/");
-	await page.getByRole("button", { name: "Enable voice capture" }).click();
-	await page.evaluate(() => {
-		const recognition = (
-			window as Window & { fakeRecognition?: { onend: () => void } }
-		).fakeRecognition;
-		if (!recognition) throw new Error("Fake recognition not initialized");
-		recognition.onend();
-	});
-	await expect
-		.poll(() =>
-			page.evaluate(
-				() =>
-					(window as Window & { fakeRecognition?: { starts: number } })
-						.fakeRecognition?.starts,
-			),
-		)
-		.toBe(2);
-	await page.getByRole("button", { name: "Stop voice capture" }).click();
-	await page.waitForTimeout(700);
-	expect(
-		await page.evaluate(
-			() =>
-				(window as Window & { fakeRecognition?: { starts: number } })
-					.fakeRecognition?.starts,
-		),
-	).toBe(2);
-});
-
-test("unsupported voice recognition leaves the manual camera control available", async ({
-	page,
-}) => {
-	await page.addInitScript(() =>
-		Object.assign(window, {
-			SpeechRecognition: undefined,
-			webkitSpeechRecognition: undefined,
-		}),
-	);
-	await page.goto("/");
-	await page.getByRole("button", { name: "Enable voice capture" }).click();
-	await expect(
-		page.getByRole("alert").filter({ hasText: "not supported" }),
-	).toBeVisible();
-	await page.getByRole("button", { name: "Connect", exact: true }).click();
-	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
-	).toBeEnabled();
 });
 
 test("photo endpoint rejects wrong media type and invalid JPEG", async ({

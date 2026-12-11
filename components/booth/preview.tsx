@@ -11,7 +11,6 @@ import { PreviewAlerts } from "@/components/booth/preview-alerts";
 import { PreviewStage } from "@/components/booth/preview-stage";
 import type { Backdrop, BoothStore } from "@/components/booth/store/store";
 import type { useBoothSounds } from "@/lib/use-booth-sounds";
-import type { useVoiceTrigger } from "@/lib/use-voice-trigger";
 
 type Props = {
 	store: BoothStore;
@@ -21,7 +20,6 @@ type Props = {
 	camera: BoothCamera;
 	canvasRef: React.RefObject<HTMLCanvasElement | null>;
 	sounds: ReturnType<typeof useBoothSounds>;
-	voice: ReturnType<typeof useVoiceTrigger>;
 	autoCapture: { status: string; error: boolean };
 	onCapture: () => void;
 	onDiscard: () => void;
@@ -30,7 +28,6 @@ type Props = {
 	onUpload: (blob: Blob) => void;
 	upload: UploadView;
 	canCapture: boolean;
-	onPrepareSound: () => void;
 	onConnect: (deviceId: string) => void;
 	menu: ReactNode;
 };
@@ -43,7 +40,6 @@ export function BoothPreview({
 	camera,
 	canvasRef,
 	sounds,
-	voice,
 	autoCapture,
 	onCapture,
 	onDiscard,
@@ -52,7 +48,6 @@ export function BoothPreview({
 	onUpload,
 	upload,
 	canCapture,
-	onPrepareSound,
 	onConnect,
 	menu,
 }: Props) {
@@ -126,14 +121,12 @@ export function BoothPreview({
 			vertical={portrait}
 			autoCaptureEnabled={autoCaptureEnabled}
 			autoCapture={autoCapture}
-			voice={voice}
 			upload={upload}
 			onCapture={onCapture}
 			onDiscard={onDiscard}
 			onSave={onSave}
 			onRetake={onRetake}
 			onUpload={onUpload}
-			onPrepareSound={onPrepareSound}
 		/>
 	);
 
@@ -183,7 +176,7 @@ export function BoothPreview({
 					/>
 					{portrait && (
 						<div
-							className={`${isPhotoMode ? "[@media(min-width:801px)_and_(min-height:600px)]:mr-6" : ""} [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-32 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:justify-center`}
+							className={`${isPhotoMode ? "[@media(min-width:801px)_and_(min-height:600px)]:mr-6" : ""} [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-40 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:justify-center`}
 						>
 							{actions}
 						</div>

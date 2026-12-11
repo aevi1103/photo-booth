@@ -4,8 +4,6 @@ import {
 	Camera,
 	Check,
 	Download,
-	Mic,
-	MicOff,
 	RotateCcw,
 	ScanFace,
 	Trash2,
@@ -21,7 +19,6 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { STILLNESS_SECONDS } from "@/lib/face-stillness";
-import type { useVoiceTrigger } from "@/lib/use-voice-trigger";
 
 function Tip({ label, children }: { label: string; children: ReactElement }) {
 	return (
@@ -53,7 +50,11 @@ export function AutoCaptureButton({
 				variant={enabled ? "secondary" : isPhotoMode ? "default" : "outline"}
 				size={isPhotoMode ? "icon-lg" : "default"}
 				type="button"
-				className={isPhotoMode ? "size-20 cursor-pointer !p-0" : undefined}
+				className={
+					isPhotoMode
+						? "size-24 cursor-pointer !p-0 shadow-[0_8px_32px_-8px] shadow-primary/50 [&_svg]:size-8"
+						: undefined
+				}
 				aria-pressed={enabled}
 				aria-label="Automatic capture"
 				aria-describedby="auto-capture-status"
@@ -82,14 +83,12 @@ export function PreviewActions({
 	vertical = false,
 	autoCaptureEnabled,
 	autoCapture,
-	voice,
 	upload,
 	onCapture,
 	onDiscard,
 	onSave,
 	onRetake,
 	onUpload,
-	onPrepareSound,
 }: {
 	store: BoothStore;
 	photo: BoothState["photo"];
@@ -101,14 +100,12 @@ export function PreviewActions({
 	vertical?: boolean;
 	autoCaptureEnabled: boolean;
 	autoCapture: { status: string; error: boolean };
-	voice: ReturnType<typeof useVoiceTrigger>;
 	upload: UploadView;
 	onCapture: () => void;
 	onDiscard: () => void;
 	onSave: () => void;
 	onRetake: () => void;
 	onUpload: (blob: Blob) => void;
-	onPrepareSound: () => void;
 }) {
 	return (
 		<>
@@ -119,12 +116,12 @@ export function PreviewActions({
 					<Tip label="Start the countdown and take a photo">
 						<Button
 							size="lg"
-							className="h-20 min-w-0 flex-1 cursor-pointer text-xl font-semibold"
+							className="h-24 min-w-0 flex-1 cursor-pointer text-2xl font-bold tracking-tight shadow-[0_8px_32px_-8px] shadow-primary/70 transition-[filter,box-shadow,transform] hover:shadow-[0_10px_40px_-6px] hover:shadow-primary/80 hover:brightness-110 [&_svg]:size-7"
 							disabled={!connected || !frameReady || !canCapture || capturing}
 							onClick={onCapture}
 						>
 							<Camera data-icon="inline-start" />{" "}
-							{capturing ? "Get ready…" : "Take a photo"}
+							{capturing ? "Get ready…" : "Capture"}
 						</Button>
 					</Tip>
 				) : upload.status === "idle" ? (
@@ -184,35 +181,6 @@ export function PreviewActions({
 						isPhotoMode
 					/>
 				)}
-				<Tip
-					label={
-						voice.status === "off"
-							? "Enable voice capture"
-							: "Stop voice capture"
-					}
-				>
-					<Button
-						variant={voice.status === "off" ? "default" : "secondary"}
-						size="icon-lg"
-						type="button"
-						className={`${photo ? "size-14" : "size-20"} cursor-pointer !p-0`}
-						aria-pressed={voice.status !== "off"}
-						aria-label={
-							voice.status === "off"
-								? "Enable voice capture"
-								: "Stop voice capture"
-						}
-						aria-describedby="voice-disclosure"
-						onClick={() => {
-							if (voice.status === "off") {
-								void onPrepareSound();
-								voice.start();
-							} else voice.stop();
-						}}
-					>
-						{voice.status === "off" ? <Mic /> : <MicOff />}
-					</Button>
-				</Tip>
 			</div>
 			<span id="auto-capture-status" className="sr-only">
 				Automatic capture starts when a centered face holds still for{" "}
@@ -229,37 +197,6 @@ export function PreviewActions({
 						: null
 				}
 			/>
-			<p
-				className={
-					voice.status === "off"
-						? "sr-only"
-						: "text-xs leading-[1.5] text-muted-foreground"
-				}
-				role="status"
-			>
-				{voice.status === "listening"
-					? "Listening for “capture”"
-					: voice.status === "starting"
-						? "Starting voice recognition…"
-						: voice.status === "reconnecting"
-							? "Speech service connection failed. Retrying…"
-							: "Voice control is off."}
-				{voice.status !== "off" && voice.transcript && (
-					<> · Heard: “{voice.transcript}”</>
-				)}
-			</p>
-			<p className="sr-only" id="voice-disclosure">
-				Say capture to start the countdown. Microphone audio may be sent to your
-				browser&apos;s speech service.
-			</p>
-			{voice.error && (
-				<p
-					className="mt-3.5 rounded-lg bg-destructive/10 p-[11px] text-[13px] text-destructive"
-					role="alert"
-				>
-					{voice.error}
-				</p>
-			)}
 			{upload.status !== "idle" && (
 				<div
 					className={

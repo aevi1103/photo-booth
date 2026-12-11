@@ -104,7 +104,7 @@ export function useAutoCapture({
 			console.error("Automatic face detection failed:", error);
 			tracker.reset();
 			cancel();
-			setStatus("Automatic capture is unavailable. Use Take a photo instead.");
+			setStatus("Automatic capture is unavailable. Use Capture instead.");
 		};
 		const checkFace = () => {
 			try {

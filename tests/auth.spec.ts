@@ -1110,35 +1110,11 @@ test("backdrop upload is admin-only, validates images, and keeps shared reads pr
 	}
 });
 
-test("booth shows last upload and disables manual and voice capture at zero", async ({
+test("booth shows last upload and disables capture at zero", async ({
 	page,
 	backend,
 }) => {
 	test.slow();
-	await page.addInitScript(() => {
-		class FakeRecognition {
-			continuous = false;
-			interimResults = false;
-			lang = "";
-			onstart: (() => void) | null = null;
-			onresult: ((event: object) => void) | null = null;
-			onerror: ((event: object) => void) | null = null;
-			onend: (() => void) | null = null;
-			start() {
-				this.onstart?.();
-			}
-			abort() {
-				this.onend?.();
-			}
-			constructor() {
-				Object.assign(window, { quotaRecognition: this });
-			}
-		}
-		Object.assign(window, {
-			SpeechRecognition: FakeRecognition,
-			webkitSpeechRecognition: FakeRecognition,
-		});
-	});
 	await backend.db.exec(`insert into public.photo_uploads(id, user_id, path, status)
     select gen_random_uuid(), '${userId}', 'previous/' || i || '.jpg', 'uploaded' from generate_series(1, 19) i;`);
 	await page.goto("/");
@@ -1147,7 +1123,7 @@ test("booth shows last upload and disables manual and voice capture at zero", as
 		page.getByText("PHOTO UPLOAD CODE", { exact: true }),
 	).toHaveCount(0);
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await page
 		.getByRole("button", { name: "Save photo" })
 		.click({ timeout: 30_000 });
@@ -1165,22 +1141,8 @@ test("booth shows last upload and disables manual and voice capture at zero", as
 		page.getByRole("button", { name: "Retake", exact: true }),
 	).toHaveCount(0);
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeDisabled();
-	await page.getByRole("button", { name: "Enable voice capture" }).click();
-	await page.evaluate(() => {
-		const recognition = (
-			window as Window & {
-				quotaRecognition?: { onresult: (event: object) => void };
-			}
-		).quotaRecognition;
-		if (!recognition)
-			throw new Error("Quota voice test recognition is missing.");
-		recognition.onresult({
-			resultIndex: 0,
-			results: [{ isFinal: true, 0: { transcript: "capture" } }],
-		});
-	});
 	await expect(
 		page.getByRole("button", { name: "Get ready", exact: false }),
 	).toHaveCount(0);
@@ -1206,7 +1168,7 @@ test("admin booth shows unlimited allowance and unavailable quota fails closed",
 	).toBeVisible();
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeDisabled();
 	await expect(
 		page.getByRole("button", { name: "Retry allowance" }),

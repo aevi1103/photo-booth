@@ -157,7 +157,7 @@ test("manual capture still works if the face model cannot load", async ({
 			hasText: "Automatic capture is unavailable",
 		}),
 	).toBeVisible({ timeout: 20_000 });
-	await page.getByRole("button", { name: "Take a photo" }).click();
+	await page.getByRole("button", { name: "Capture", exact: true }).click();
 	await expect(page.getByText("Photo 1 of 3")).toBeVisible();
 });
 
@@ -178,7 +178,7 @@ test("automatic capture stays inactive when the upload allowance is exhausted", 
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
 	await expect(
-		page.getByRole("button", { name: "Take a photo" }),
+		page.getByRole("button", { name: "Capture", exact: true }),
 	).toBeDisabled();
 	await page.waitForTimeout(1_000);
 	expect(modelRequests).toBe(0);

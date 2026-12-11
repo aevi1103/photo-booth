@@ -34,7 +34,7 @@ for (const viewport of [
 				`/frames/${encodeURIComponent(file)}`,
 			);
 		}
-		const capture = page.getByRole("button", { name: "Take a photo" });
+		const capture = page.getByRole("button", { name: "Capture", exact: true });
 		await picker.scrollIntoViewIfNeeded();
 		const pickerBox = await picker.boundingBox();
 		const captureBox = await capture.boundingBox();
@@ -58,7 +58,7 @@ for (const viewport of [
 		await expect(frames.first()).toBeFocused();
 		await page.keyboard.press("Space");
 		await expect(frames.first()).toHaveAttribute("aria-pressed", "true");
-		await expect(capture).toHaveText("Take a photo");
+		await expect(capture).toHaveText("Capture");
 		expect(
 			await page.evaluate(
 				() => document.documentElement.scrollWidth <= innerWidth,
@@ -124,7 +124,7 @@ for (const { name, shots } of [
 		const frame = picker.getByRole("button", { name, exact: true });
 		await frame.click();
 		await page.getByRole("button", { name: "Connect", exact: true }).click();
-		const capture = page.getByRole("button", { name: "Take a photo" });
+		const capture = page.getByRole("button", { name: "Capture", exact: true });
 		await expect(capture).toBeEnabled();
 		await capture.click();
 		for (const option of await picker.getByRole("button").all())

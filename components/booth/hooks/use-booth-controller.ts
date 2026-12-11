@@ -11,7 +11,6 @@ import {
 } from "@/components/booth/store/store";
 import { quotaAllowsCapture, useQuota } from "@/lib/queries/account";
 import { useBoothSounds } from "@/lib/use-booth-sounds";
-import { useVoiceTrigger } from "@/lib/use-voice-trigger";
 
 const useHydrationEffect =
 	typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -49,7 +48,6 @@ export function useBoothController(backgrounds: Backdrop[]) {
 		sounds,
 		onInterrupted: capture.handleCameraInterruption,
 	});
-	const voice = useVoiceTrigger(capture.startCountdown);
 	const autoCapture = useAutoCapture({
 		store,
 		videoRef,
@@ -66,7 +64,6 @@ export function useBoothController(backgrounds: Backdrop[]) {
 	return {
 		store,
 		sounds,
-		voice,
 		autoCapture,
 		camera,
 		canvasRef,
@@ -80,7 +77,6 @@ export function useBoothController(backgrounds: Backdrop[]) {
 		discard: capture.discard,
 		save: capture.save,
 		retake: capture.retake,
-		prepareSound: sounds.prepare,
 		savedPhoto: capture.savedPhoto,
 		savedPreviewOpen: capture.savedPreviewOpen,
 		closeSavedPreview: capture.closeSavedPreview,

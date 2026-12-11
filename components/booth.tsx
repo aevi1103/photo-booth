@@ -42,7 +42,6 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 	const {
 		store,
 		sounds,
-		voice,
 		autoCapture,
 		camera,
 		canvasRef,
@@ -55,7 +54,6 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 		discard,
 		save,
 		retake,
-		prepareSound,
 		savedPhoto,
 		savedPreviewOpen,
 		closeSavedPreview,
@@ -217,7 +215,6 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 						camera={camera}
 						canvasRef={canvasRef}
 						sounds={sounds}
-						voice={voice}
 						autoCapture={autoCapture}
 						onCapture={startCountdown}
 						onDiscard={discard}
@@ -226,7 +223,6 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 						onUpload={upload}
 						upload={uploadView}
 						canCapture={canCapture}
-						onPrepareSound={prepareSound}
 						onConnect={(deviceId) => void connect(deviceId)}
 						menu={
 							<>
@@ -268,6 +264,8 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 				</div>
 				<div className="booth-bg" aria-hidden="true">
 					<NeonGlyphs
+						density={0.25}
+						glow={1.5}
 						mouseInteraction={false}
 						burstOnClick={false}
 						dpr={0.75}
