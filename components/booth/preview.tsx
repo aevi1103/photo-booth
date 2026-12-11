@@ -188,7 +188,7 @@ export function BoothPreview({
 					onPrepareSound={onPrepareSound}
 				/>
 			</div>
-			<FramePicker store={store} backgrounds={backgrounds} />
+			{!isPhotoMode && <FramePicker store={store} backgrounds={backgrounds} />}
 		</section>
 	);
 }

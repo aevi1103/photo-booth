@@ -19,7 +19,7 @@ export function FramePicker({
 
 	return (
 		<section
-			className="backdrop-picker mt-4 min-w-0 in-[.is-photo-mode]:hidden [@media(min-width:801px)_and_(min-height:600px)]:order-first [@media(min-width:801px)_and_(min-height:600px)]:mt-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-36 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col"
+			className="backdrop-picker mt-4 min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:order-first [@media(min-width:801px)_and_(min-height:600px)]:mt-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-36 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col"
 			aria-label="Choose a frame"
 		>
 			<h2 className="text-base font-semibold text-primary">Choose a frame</h2>
