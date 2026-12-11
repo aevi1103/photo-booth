@@ -10,7 +10,7 @@ import type { Backdrop } from "@/components/booth/store/store";
 import { PhotoDialogContent } from "@/components/gallery/photo-dialog";
 import { GalleryPhotos } from "@/components/gallery/photos";
 import { useGallery } from "@/components/gallery/use-gallery";
-import NeonGlyphs from "@/components/NeonGlyphs";
+import HoloMosaic from "@/components/HoloMosaic";
 import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -263,13 +263,7 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 					</div>
 				</div>
 				<div className="booth-bg" aria-hidden="true">
-					<NeonGlyphs
-						density={0.25}
-						glow={1.5}
-						mouseInteraction={false}
-						burstOnClick={false}
-						dpr={0.75}
-					/>
+					<HoloMosaic mouseInteraction={false} flipOnClick={false} dpr={0.75} />
 				</div>
 			</main>
 			<Dialog
