@@ -182,7 +182,9 @@ export function BoothPreview({
 						menu={menu}
 					/>
 					{portrait && (
-						<div className="[@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-32 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:justify-center">
+						<div
+							className={`${isPhotoMode ? "[@media(min-width:801px)_and_(min-height:600px)]:mr-6" : ""} [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-32 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:justify-center`}
+						>
 							{actions}
 						</div>
 					)}
