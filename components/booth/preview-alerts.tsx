@@ -28,7 +28,7 @@ export function PreviewAlerts({
 		<>
 			{connected && !photo && settings.greenScreen && keyDetected === false && (
 				<p
-					className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-2.75 text-[13px] text-[#934b43]"
+					className="mt-3.5 rounded-[9px] bg-destructive/10 p-2.75 text-[13px] text-destructive"
 					role="status"
 				>
 					The camera can&apos;t see the green key color, so green areas
@@ -39,7 +39,7 @@ export function PreviewAlerts({
 			{backdropError && (
 				<>
 					<p
-						className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-2.75 text-[13px] text-[#934b43]"
+						className="mt-3.5 rounded-[9px] bg-destructive/10 p-2.75 text-[13px] text-destructive"
 						role="alert"
 					>
 						{backdropError}
@@ -51,7 +51,7 @@ export function PreviewAlerts({
 			)}
 			{message && (
 				<p
-					className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-2.75 text-[13px] text-[#934b43]"
+					className="mt-3.5 rounded-[9px] bg-destructive/10 p-2.75 text-[13px] text-destructive"
 					role="alert"
 				>
 					{message}
@@ -59,7 +59,7 @@ export function PreviewAlerts({
 			)}
 			{frameError && (
 				<p
-					className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-2.75 text-[13px] text-[#934b43]"
+					className="mt-3.5 rounded-[9px] bg-destructive/10 p-2.75 text-[13px] text-destructive"
 					role="alert"
 				>
 					{frameError}
@@ -67,7 +67,7 @@ export function PreviewAlerts({
 			)}
 			{soundError && (
 				<p
-					className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-2.75 text-[13px] text-[#934b43]"
+					className="mt-3.5 rounded-[9px] bg-destructive/10 p-2.75 text-[13px] text-destructive"
 					role="alert"
 				>
 					{soundError}

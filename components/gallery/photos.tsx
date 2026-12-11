@@ -98,7 +98,7 @@ export function GalleryPhotos({
 		>
 			<section
 				className={cn(
-					"min-w-0 rounded-2xl border bg-card p-5 text-card-foreground",
+					"min-w-0 rounded-lg border bg-card p-5 text-card-foreground",
 					booth &&
 						"booth-gallery flex flex-col gap-3 border-border/50 bg-card/15 p-3 shadow-sm backdrop-blur-[2px] min-[801px]:h-[calc(100dvh-24px)] [.capture-shell:has(.booth-preview.is-photo-mode)_&]:hidden",
 				)}
@@ -123,7 +123,7 @@ export function GalleryPhotos({
 				>
 					{loadError && (
 						<p
-							className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-[11px] text-[13px] text-[#934b43]"
+							className="mt-3.5 rounded-lg bg-destructive/10 p-[11px] text-[13px] text-destructive"
 							role="alert"
 						>
 							{loadError.message}
@@ -131,7 +131,7 @@ export function GalleryPhotos({
 					)}
 					{staleError && (
 						<p
-							className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-[11px] text-[13px] text-[#934b43]"
+							className="mt-3.5 rounded-lg bg-destructive/10 p-[11px] text-[13px] text-destructive"
 							role="alert"
 						>
 							{staleError.message} Showing previously loaded photos.

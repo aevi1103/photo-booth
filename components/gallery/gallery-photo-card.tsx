@@ -1,6 +1,5 @@
 import { Trash } from "lucide-react";
 import Image from "next/image";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DialogTrigger } from "@/components/ui/dialog";
@@ -45,7 +44,7 @@ export function GalleryPhotoCard({
 	return (
 		<figure
 			className={cn(
-				"gallery-photo overflow-hidden rounded-xl border bg-card",
+				"gallery-photo group overflow-hidden rounded-lg border bg-card transition duration-300 ease-out motion-safe:hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_8px_30px_-6px] hover:shadow-primary/40",
 				booth && "bg-transparent",
 			)}
 		>
@@ -83,7 +82,7 @@ export function GalleryPhotoCard({
 							render={
 								<button
 									type="button"
-									className="block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-ring"
+									className="block w-full cursor-pointer overflow-hidden focus-visible:outline-2 focus-visible:outline-ring"
 								/>
 							}
 							aria-label={`Open photo ${photo.name}`}
@@ -91,21 +90,17 @@ export function GalleryPhotoCard({
 						/>
 					}
 				>
-					<AspectRatio ratio={3 / 2}>
-						<div className="size-full">
-							<Image
-								className="size-full object-contain"
-								src={photo.url}
-								alt={`Baby-shower memory ${photo.name}`}
-								loading={index === 0 ? "eager" : "lazy"}
-								width={1153}
-								height={768}
-								unoptimized
-								referrerPolicy="no-referrer"
-								onError={onImageError}
-							/>
-						</div>
-					</AspectRatio>
+					<Image
+						className="block h-auto w-full transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+						src={photo.url}
+						alt={`Photo booth memory ${photo.name}`}
+						loading={index === 0 ? "eager" : "lazy"}
+						width={1153}
+						height={768}
+						unoptimized
+						referrerPolicy="no-referrer"
+						onError={onImageError}
+					/>
 				</TooltipTrigger>
 				<TooltipContent>
 					Uploaded{" "}
@@ -144,7 +139,7 @@ export function GalleryPhotoCard({
 						</div>
 					)}
 					{failed && (
-						<p className="text-[#934b43]" role="alert">
+						<p className="text-destructive" role="alert">
 							Image unavailable or link expired. Refresh photos to retry.
 						</p>
 					)}

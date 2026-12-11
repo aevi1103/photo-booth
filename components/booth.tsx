@@ -10,7 +10,7 @@ import type { Backdrop } from "@/components/booth/store/store";
 import { PhotoDialogContent } from "@/components/gallery/photo-dialog";
 import { GalleryPhotos } from "@/components/gallery/photos";
 import { useGallery } from "@/components/gallery/use-gallery";
-import PixelSnow from "@/components/PixelSnow";
+import NeonGlyphs from "@/components/NeonGlyphs";
 import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -102,9 +102,9 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 
 	return (
 		<Drawer open={menuOpen} onOpenChange={setMenuOpen}>
-			<main className="booth-shell capture-shell mx-auto min-h-dvh w-full max-w-none px-[clamp(12px,2vw,32px)] py-3 min-[801px]:px-[clamp(16px,2vw,32px)] has-[.booth-preview.is-photo-mode]:fixed has-[.booth-preview.is-photo-mode]:inset-0 has-[.booth-preview.is-photo-mode]:z-40 has-[.booth-preview.is-photo-mode]:m-0 has-[.booth-preview.is-photo-mode]:h-dvh has-[.booth-preview.is-photo-mode]:w-screen has-[.booth-preview.is-photo-mode]:overflow-hidden has-[.booth-preview.is-photo-mode]:p-0 [&:has(.booth-preview.is-photo-mode)>:not(.booth-grid)]:hidden">
+			<main className="booth-shell capture-shell mx-auto min-h-dvh w-full max-w-none px-[clamp(12px,2vw,32px)] py-3 min-[801px]:px-[clamp(16px,2vw,32px)] has-[.booth-preview.is-photo-mode]:fixed has-[.booth-preview.is-photo-mode]:inset-0 has-[.booth-preview.is-photo-mode]:z-40 has-[.booth-preview.is-photo-mode]:m-0 has-[.booth-preview.is-photo-mode]:h-dvh has-[.booth-preview.is-photo-mode]:w-screen has-[.booth-preview.is-photo-mode]:overflow-hidden has-[.booth-preview.is-photo-mode]:p-0 [&:has(.booth-preview.is-photo-mode)>:not(.booth-grid):not(.booth-bg)]:hidden">
 				<h1 className="sr-only">Nugget Photo Booth</h1>
-				<DrawerContent className="text-[#274c63]">
+				<DrawerContent className="text-foreground">
 					<DrawerHeader>
 						<DrawerTitle>Menu</DrawerTitle>
 						<DrawerDescription>
@@ -143,7 +143,7 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 					</nav>
 				</DrawerContent>
 				<div
-					className="quota-status mx-auto max-w-180 text-center text-xs text-[#568eae] [&_button]:mt-2 [&_p+p]:mt-2"
+					className="quota-status mx-auto max-w-180 text-center text-xs text-primary [&_button]:mt-2 [&_p+p]:mt-2"
 					aria-live="polite"
 				>
 					{quota.data ? (
@@ -154,7 +154,7 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 							{quota.isRefetchError && " (last known)"}
 							{quota.isFetching && (
 								<span
-									className="text-xs leading-normal text-[#8a9faa]"
+									className="text-xs leading-normal text-muted-foreground"
 									aria-hidden="true"
 								>
 									{" "}
@@ -176,7 +176,7 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 					{quota.isError && (
 						<>
 							<p
-								className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-2.75 text-[13px] text-[#934b43]"
+								className="mt-3.5 rounded-[9px] bg-destructive/10 p-2.75 text-[13px] text-destructive"
 								role="alert"
 							>
 								{quota.error.message}
@@ -256,13 +256,10 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 						<GalleryPhotos gallery={gallery} layout="booth" />
 					</div>
 				</div>
-				<div className="booth-snow" aria-hidden="true">
-					<PixelSnow
-						color="#80b7d1"
-						speed={0.5}
-						density={0.55}
-						lightMode
+				<div className="booth-bg" aria-hidden="true">
+					<NeonGlyphs
 						mouseInteraction={false}
+						burstOnClick={false}
 						dpr={0.75}
 					/>
 				</div>

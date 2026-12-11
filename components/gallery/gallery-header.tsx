@@ -46,7 +46,7 @@ export function GalleryHeader({
 					{isRefreshing && " · Refreshing…"}
 				</p>
 				{updatedAt > 0 && (
-					<p className="text-xs leading-[1.5] text-[#8a9faa]">
+					<p className="text-xs leading-[1.5] text-muted-foreground">
 						Updated {new Date(updatedAt).toLocaleTimeString()}
 						{isStale && !isFetching && " · may be out of date"}
 					</p>

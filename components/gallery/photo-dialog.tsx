@@ -59,7 +59,7 @@ export function PhotoDialogContent({
 				<div className="min-w-0">
 					<Image
 						src={photo.url}
-						alt="Full-size baby-shower memory"
+						alt="Full-size photo booth memory"
 						width={1536}
 						height={1024}
 						unoptimized

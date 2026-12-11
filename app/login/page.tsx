@@ -38,7 +38,7 @@ export default function LoginPage({
       backdrop-blur-md [@media(max-width:480px)]:h-auto [@media(max-width:480px)]:min-h-20.5 [@media(max-width:480px)]:flex-wrap [@media(max-width:480px)]:gap-3 [@media(max-width:480px)]:py-3.5"
 			>
 				<div className="flex items-center gap-2 text-[22px] font-bold text-[#558eae] [@media(max-width:480px)]:text-[19px]">
-					<Cloud size={26} /> little cloud{" "}
+					<Cloud size={26} /> nugget{" "}
 					<span className="ml-1 text-[9px] tracking-[.16em] text-[#9bb5c3] [@media(max-width:800px)]:hidden">
 						PHOTO BOOTH
 					</span>
@@ -52,12 +52,12 @@ export default function LoginPage({
 					A little memory starts here
 				</h1>
 				<p className="text-[14px] text-[#89a1af]">
-					Sign in to join the baby-shower photo booth.
+					Sign in to join the photo booth.
 				</p>
 			</section>
 			<section className="mx-auto max-w-105 rounded-[18px] border border-[#e6f0f5] bg-white p-6 shadow-[0_10px_35px_#8daec314]">
 				<h2 className="text-[16px] font-bold text-[#365e74]">
-					Welcome to little cloud
+					Welcome to Nugget Photo Booth
 				</h2>
 				<p className="mt-3 text-xs leading-normal text-[#8a9faa]">
 					Sign in with Google to take photos and view your memories. Each guest

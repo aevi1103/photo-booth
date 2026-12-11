@@ -45,7 +45,7 @@ export function DeletePhotosDialog({
 					</DialogDescription>
 				</DialogHeader>
 				{error && (
-					<p className="text-[#934b43]" role="alert">
+					<p className="text-destructive" role="alert">
 						{error.message}
 					</p>
 				)}

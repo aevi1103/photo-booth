@@ -1,4 +1,4 @@
-# Little Cloud Photo Booth
+# Nugget Photo Booth
 
 A Next.js photo booth for a baby shower. It places the live camera preview inside a decorative frame and saves the reviewed image, including the frame, as a private JPEG in Supabase Storage. An optional green-screen effect can replace the background with an image bundled with the app.
 

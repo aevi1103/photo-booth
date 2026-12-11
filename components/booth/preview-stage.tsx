@@ -4,6 +4,7 @@ import { Camera, Cloud, FlipHorizontal2, Maximize2, X } from "lucide-react";
 import Image from "next/image";
 import type { CSSProperties, ReactNode, RefObject } from "react";
 import Webcam from "react-webcam";
+import { useStore } from "zustand";
 import { CameraControls } from "@/components/booth/camera-controls";
 import type { BoothCamera } from "@/components/booth/hooks/use-booth-camera";
 import { AutoCaptureButton } from "@/components/booth/preview-actions";
@@ -53,6 +54,7 @@ export function PreviewStage({
 	onExitPhotoMode: () => void;
 	menu: ReactNode;
 }) {
+	const { deviceId, connecting } = useStore(store);
 	const shotTotal = Math.max(1, frameOpenings.length);
 	const activeOpening =
 		shotIndex !== null ? frameOpenings[shotIndex] : undefined;
@@ -75,14 +77,14 @@ export function PreviewStage({
 					<div className="flex flex-col">
 						<div className="flex items-center gap-2">
 							<Cloud size={16} className="text-blue-500" />
-							<h2 className="text-lg">Baby Nugget Photo Booth</h2>
+							<h2 className="text-lg">Nugget Photo Booth</h2>
 							<Badge
 								className={`${connected ? "bg-green-100 text-green-800" : ""} h-full`}
 							>
 								{connected ? "LIVE" : "OFFLINE"}
 							</Badge>
 						</div>
-						<p className="mt-1.25 text-xs text-[#89a1af]">
+						<p className="mt-1.25 text-xs text-muted-foreground">
 							{connected
 								? `Camera connected · ${resolution}`
 								: "Connect a camera to get started"}
@@ -140,7 +142,7 @@ export function PreviewStage({
 						${
 							isPhotoMode
 								? "relative w-[min(100cqw,calc(100cqh*var(--frame-aspect)))] rounded-none bg-transparent"
-								: "relative aspect-video rounded-xl bg-[#e9f4f9] [@media(min-width:801px)_and_(min-height:600px)]:w-[min(100cqw,calc(100cqh*var(--frame-aspect)))]"
+								: `relative aspect-video rounded-lg ${connected || photo ? "bg-muted" : "border border-border/50 bg-card/15 backdrop-blur-[2px]"} [@media(min-width:801px)_and_(min-height:600px)]:w-[min(100cqw,calc(100cqh*var(--frame-aspect)))]`
 						}`}
 						style={{
 							aspectRatio: frameSize
@@ -182,21 +184,30 @@ export function PreviewStage({
 							</Button>
 						)}
 						{!connected && !photo && (
-							<div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 text-[#8eb3c6]">
+							<div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 text-muted-foreground">
 								<Camera size={44} />
-								<strong className="font-[Georgia,serif] text-[21px] font-normal text-[#668da2]">
+								<strong className="font-[Georgia,serif] text-[21px] font-normal text-muted-foreground">
 									Your moment awaits
 								</strong>
 								<span className="text-[13px]">
 									Connect your camera to see the magic.
 								</span>
+								<Button
+									className="mt-2"
+									size="lg"
+									disabled={connecting}
+									onClick={() => onConnect(deviceId)}
+								>
+									<Camera data-icon="inline-start" />
+									{connecting ? "Connecting..." : "Connect camera"}
+								</Button>
 							</div>
 						)}
 						{photo && (
 							<Image
-								className="absolute inset-0 h-full w-full bg-[#e9f4f9] object-contain"
+								className="absolute inset-0 h-full w-full bg-muted object-contain"
 								src={photo.url}
-								alt="A moment at the baby shower"
+								alt="A photo booth moment"
 								fill
 								unoptimized
 							/>

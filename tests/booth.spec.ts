@@ -463,13 +463,13 @@ for (const viewport of [
 		).toBeDisabled();
 		await savePhoto(page);
 		await expect(
-			page.getByAltText("Baby-shower memory captured.jpg"),
+			page.getByAltText("Photo booth memory captured.jpg"),
 		).toBeVisible({
 			timeout: 10_000,
 		});
 		await expect(page.getByText("Saved privately for the host.")).toBeVisible();
 		const dimensions = await page
-			.getByAltText("Baby-shower memory captured.jpg")
+			.getByAltText("Photo booth memory captured.jpg")
 			.evaluate((image: HTMLImageElement) => ({
 				width: image.naturalWidth,
 				height: image.naturalHeight,
@@ -477,7 +477,7 @@ for (const viewport of [
 		// Saved as a 6x4 in print at 300 DPI.
 		expect(dimensions).toEqual({ width: 1800, height: 1200 });
 		const jfif = await page
-			.getByAltText("Baby-shower memory captured.jpg")
+			.getByAltText("Photo booth memory captured.jpg")
 			.evaluate(async (image: HTMLImageElement) =>
 				Array.from(
 					new Uint8Array(await (await fetch(image.src)).arrayBuffer()).slice(
@@ -544,7 +544,7 @@ for (const [width, height] of [
 		await expect.poll(() => compositionMatches(page, opening)).toBe(true);
 		await page.getByRole("button", { name: "Take a photo" }).click();
 		await savePhoto(page);
-		const photo = page.getByAltText("Baby-shower memory captured.jpg");
+		const photo = page.getByAltText("Photo booth memory captured.jpg");
 		await expect(photo).toBeVisible({ timeout: 10_000 });
 		expect(
 			await photo.evaluate((image: HTMLImageElement) => [
@@ -1502,22 +1502,7 @@ for (const viewport of [
 		await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
 
 		await page.getByRole("button", { name: "Photo mode" }).click();
-		await expect(page.locator(".booth-snow")).toBeHidden();
-		await expect(page.locator(".photo-mode-background")).toBeVisible();
-		const backgroundPixel = await page.screenshot({
-			clip: { x: 4, y: 4, width: 1, height: 1 },
-		});
-		const [red, , blue] = await page.evaluate(async (png) => {
-			const image = new Image();
-			image.src = `data:image/png;base64,${png}`;
-			await image.decode();
-			const canvas = document.createElement("canvas");
-			canvas.width = canvas.height = 1;
-			const context = canvas.getContext("2d")!;
-			context.drawImage(image, 0, 0);
-			return Array.from(context.getImageData(0, 0, 1, 1).data);
-		}, backgroundPixel.toString("base64"));
-		expect(blue).toBeGreaterThan(red + 40);
+		await expect(page.locator(".booth-bg")).toBeVisible();
 		await expect(page.locator(".preview-card")).toHaveCSS(
 			"position",
 			"absolute",
@@ -1583,7 +1568,6 @@ for (const viewport of [
 			page.getByRole("button", { name: "Photo mode" }),
 		).toBeVisible();
 		await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
-		await expect(page.locator(".photo-mode-background")).toHaveCount(0);
 
 		await page.getByRole("button", { name: "Photo mode" }).click();
 		await page.keyboard.press("Escape");
@@ -1678,7 +1662,7 @@ async function boxColors(page: Page, source: "preview" | "photo" = "preview") {
 	const element =
 		source === "preview"
 			? page.getByLabel("Live photo booth preview")
-			: page.getByAltText("A moment at the baby shower");
+			: page.getByAltText("A photo booth moment");
 	return element.evaluate((element, boxes) => {
 		const media = element as HTMLCanvasElement | HTMLImageElement;
 		const canvas = document.createElement("canvas");
@@ -1803,7 +1787,7 @@ test("camera interruption mid-sequence resets every box and reconnect restores c
 				).boothAudioEvents?.filter((event) => event.kind === "shutter").length,
 		),
 	).toBe(1);
-	await expect(page.getByAltText("A moment at the baby shower")).toHaveCount(0);
+	await expect(page.getByAltText("A photo booth moment")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Save photo" })).toHaveCount(0);
 	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expect(
@@ -1842,7 +1826,7 @@ test("saved preview opens without gallery refresh, pauses capture, and resets it
 	const dialog = page.getByRole("dialog", { name: "Photo memory" });
 	await expect(dialog).toBeVisible();
 	await expect(
-		dialog.getByRole("img", { name: "Full-size baby-shower memory" }),
+		dialog.getByRole("img", { name: "Full-size photo booth memory" }),
 	).toHaveAttribute(
 		"src",
 		`data:image/jpeg;base64,${uploaded()?.toString("base64")}`,
@@ -2047,7 +2031,7 @@ test("three-box frame shoots each box in turn, then reviews, retakes and saves o
 	await page.getByRole("button", { name: "Retake" }).click();
 	await expect(progress).toHaveCount(0);
 	await expect(capture).toBeEnabled();
-	await expect(page.getByAltText("A moment at the baby shower")).toHaveCount(0);
+	await expect(page.getByAltText("A photo booth moment")).toHaveCount(0);
 	await expect
 		.poll(() => boxColors(page))
 		.toEqual(["yellow|yellow", "empty|empty", "empty|empty"]);
@@ -2055,7 +2039,7 @@ test("three-box frame shoots each box in turn, then reviews, retakes and saves o
 	await capture.click();
 	await savePhoto(page);
 	await expect(
-		page.getByAltText("Baby-shower memory captured.jpg"),
+		page.getByAltText("Photo booth memory captured.jpg"),
 	).toBeVisible({ timeout: 10_000 });
 	await expect(page.getByText("Saved privately for the host.")).toBeVisible();
 	await closeSavedPreview(page);
@@ -2201,7 +2185,7 @@ test("saving prevents another capture and an unconfirmed save can be discarded",
 	await expect(
 		page.getByRole("button", { name: "Take a photo" }),
 	).toBeEnabled();
-	await expect(page.getByAltText("A moment at the baby shower")).toHaveCount(0);
+	await expect(page.getByAltText("A photo booth moment")).toHaveCount(0);
 });
 
 test("saving optimistically reserves one upload and rolls back when the save fails", async ({
@@ -3037,12 +3021,12 @@ test("authenticated gallery browses pages and refreshes with the booth theme", a
 		exact: true,
 	});
 	await expect(
-		gallery.getByAltText("Baby-shower memory newest.jpg"),
+		gallery.getByAltText("Photo booth memory newest.jpg"),
 	).toBeVisible();
 	await expect
 		.poll(() =>
 			gallery
-				.getByAltText("Baby-shower memory newest.jpg")
+				.getByAltText("Photo booth memory newest.jpg")
 				.evaluate((image: HTMLImageElement) => image.naturalWidth),
 		)
 		.toBe(1153);
@@ -3056,14 +3040,14 @@ test("authenticated gallery browses pages and refreshes with the booth theme", a
 	await page.keyboard.press("Escape");
 	await page.getByRole("button", { name: "Load more photos" }).click();
 	await expect(
-		gallery.getByAltText("Baby-shower memory older.jpg"),
+		gallery.getByAltText("Photo booth memory older.jpg"),
 	).toBeVisible();
 	await expect(
 		page.getByRole("button", { name: "Load more photos" }),
 	).toHaveCount(0);
 	await page.getByRole("button", { name: "Refresh photos" }).click();
 	await expect(
-		gallery.getByAltText("Baby-shower memory older.jpg"),
+		gallery.getByAltText("Photo booth memory older.jpg"),
 	).toHaveCount(0);
 	await expect(
 		page.getByRole("button", { name: "Sign out", exact: true }),
@@ -3075,7 +3059,7 @@ test("authenticated gallery browses pages and refreshes with the booth theme", a
 	).not.toContain("access_token");
 	await page.reload();
 	await expect(
-		gallery.getByAltText("Baby-shower memory newest.jpg"),
+		gallery.getByAltText("Photo booth memory newest.jpg"),
 	).toBeVisible();
 	expect(requests).toBeGreaterThanOrEqual(4);
 });

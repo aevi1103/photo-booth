@@ -131,7 +131,7 @@ export function PreviewActions({
 						<a
 							className={buttonVariants({ variant: "outline", size: "lg" })}
 							href={photo.url}
-							download="baby-shower.jpg"
+							download="nugget-photo.jpg"
 						>
 							<Download /> Download photo
 						</a>
@@ -194,7 +194,7 @@ export function PreviewActions({
 				className={
 					voice.status === "off"
 						? "sr-only"
-						: "text-xs leading-[1.5] text-[#8a9faa]"
+						: "text-xs leading-[1.5] text-muted-foreground"
 				}
 				role="status"
 			>
@@ -215,7 +215,7 @@ export function PreviewActions({
 			</p>
 			{voice.error && (
 				<p
-					className="mt-3.5 rounded-[9px] bg-[#fff1ed] p-[11px] text-[13px] text-[#934b43]"
+					className="mt-3.5 rounded-[9px] bg-destructive/10 p-[11px] text-[13px] text-destructive"
 					role="alert"
 				>
 					{voice.error}
@@ -226,7 +226,7 @@ export function PreviewActions({
 					className={
 						isPhotoMode
 							? "mt-3 rounded-xl bg-background/90 p-3 text-center text-xs text-foreground"
-							: "mt-[13px] text-center text-xs text-[#6b8c9d]"
+							: "mt-[13px] text-center text-xs text-muted-foreground"
 					}
 				>
 					<p role={upload.status === "failed" ? "alert" : "status"}>
@@ -234,7 +234,7 @@ export function PreviewActions({
 					</p>
 					{upload.status === "failed" && photo && (
 						<>
-							<p className="text-xs leading-[1.5] text-[#8a9faa]">
+							<p className="text-xs leading-[1.5] text-muted-foreground">
 								Download this photo as a backup, or retry saving before taking
 								another photo.
 							</p>

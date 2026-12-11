@@ -314,7 +314,7 @@ test("QR preview lays out beside the photo, stacks on mobile, and gallery stays 
 	const dialog = page.getByRole("dialog", { name: "Photo memory" });
 	const qr = dialog.getByRole("region", { name: "Scan to download" });
 	const image = dialog.getByRole("img", {
-		name: "Full-size baby-shower memory",
+		name: "Full-size photo booth memory",
 	});
 	await expect(qr.locator('[data-slot="qr-code-frame"] path')).toBeVisible();
 	await expect
@@ -679,7 +679,7 @@ test("image dialog shares a File from a user click without opening the fallback"
 	await mockNative(page, "native");
 	await openPhoto(page, "/");
 	const share = page.getByRole("button", { name: "Share to socials" });
-	const image = page.getByRole("img", { name: "Full-size baby-shower memory" });
+	const image = page.getByRole("img", { name: "Full-size photo booth memory" });
 	const shareBox = await share.boundingBox();
 	const imageBox = await image.boundingBox();
 	expect(shareBox && imageBox && shareBox.y < imageBox.y).toBe(true);

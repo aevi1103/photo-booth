@@ -59,7 +59,6 @@ export function BoothPreview({
 	const {
 		connected,
 		resolution,
-		background,
 		photo,
 		countdown,
 		message,
@@ -122,20 +121,6 @@ export function BoothPreview({
 							: "p-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:h-full [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:overflow-y-auto [@media(min-width:801px)_and_(min-height:600px)]:*:shrink-0"
 					}`}
 		>
-			{isPhotoMode && background && frameReady && (
-				<div
-					className="photo-mode-background pointer-events-none absolute inset-0 -z-1 overflow-hidden bg-black"
-					aria-hidden="true"
-				>
-					<div
-						className="absolute -inset-20 bg-repeat blur-3xl"
-						style={{
-							backgroundImage: `url(${JSON.stringify(background)})`,
-							backgroundSize: "240px auto",
-						}}
-					/>
-				</div>
-			)}
 			<div
 				className={
 					isPhotoMode

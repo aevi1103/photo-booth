@@ -16,7 +16,7 @@ test("the login page exposes an installable manifest and public icons", async ({
 	expect(response.status()).toBe(200);
 	const manifest = await response.json();
 	expect(manifest).toMatchObject({
-		name: "Little Cloud Photo Booth",
+		name: "Nugget Photo Booth",
 		start_url: "/",
 		display: "standalone",
 	});
