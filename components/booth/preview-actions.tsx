@@ -52,7 +52,7 @@ export function AutoCaptureButton({
 				type="button"
 				className={
 					isPhotoMode
-						? "size-24 cursor-pointer !p-0 shadow-[0_8px_32px_-8px] shadow-primary/50 [&_svg]:size-8"
+						? `size-24 cursor-pointer !p-0 border border-white/10 bg-linear-to-b from-slate-600 via-slate-800 to-slate-950 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_12px_32px_-8px_rgb(0_0_0/0.7)] hover:brightness-125 [&_svg]:size-8 ${enabled ? "ring-2 ring-ring" : ""}`
 						: undefined
 				}
 				aria-pressed={enabled}
@@ -116,7 +116,7 @@ export function PreviewActions({
 					<Tip label="Start the countdown and take a photo">
 						<Button
 							size="lg"
-							className="h-24 min-w-0 flex-1 cursor-pointer text-2xl font-bold tracking-tight shadow-[0_8px_32px_-8px] shadow-primary/70 transition-[filter,box-shadow,transform] hover:shadow-[0_10px_40px_-6px] hover:shadow-primary/80 hover:brightness-110 [&_svg]:size-7"
+							className="h-24 min-w-0 flex-1 cursor-pointer border border-white/10 bg-linear-to-b from-slate-600 via-slate-800 to-slate-950 text-2xl font-bold tracking-tight text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_12px_32px_-8px_rgb(0_0_0/0.7)] transition-[filter,box-shadow,transform] hover:brightness-125 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_16px_40px_-8px_rgb(0_0_0/0.8)] [&_svg]:size-7"
 							disabled={!connected || !frameReady || !canCapture || capturing}
 							onClick={onCapture}
 						>
