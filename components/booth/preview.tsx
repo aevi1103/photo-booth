@@ -112,6 +112,31 @@ export function BoothPreview({
 		"--frame-aspect": frameSize ? frameSize.width / frameSize.height : 16 / 9,
 	};
 
+	// Portrait frames get a side column of actions on desktop to free vertical space.
+	const portrait = !!frameSize && frameSize.height > frameSize.width;
+	const actions = (
+		<PreviewActions
+			store={store}
+			photo={photo}
+			connected={connected}
+			frameReady={frameReady}
+			canCapture={canCapture}
+			capturing={capturing}
+			isPhotoMode={isPhotoMode}
+			vertical={portrait}
+			autoCaptureEnabled={autoCaptureEnabled}
+			autoCapture={autoCapture}
+			voice={voice}
+			upload={upload}
+			onCapture={onCapture}
+			onDiscard={onDiscard}
+			onSave={onSave}
+			onRetake={onRetake}
+			onUpload={onUpload}
+			onPrepareSound={onPrepareSound}
+		/>
+	);
+
 	return (
 		<section
 			className={`preview-card booth-preview min-w-0 border-0 bg-transparent
@@ -131,7 +156,7 @@ export function BoothPreview({
 				<div
 					className={
 						isPhotoMode
-							? "flex min-h-0 min-w-0 flex-1"
+							? "flex min-h-0 min-w-0 flex-1 flex-col [@media(min-width:801px)_and_(min-height:600px)]:flex-row [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
 							: "min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1 [@media(min-width:801px)_and_(min-height:600px)]:items-stretch [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
 					}
 				>
@@ -156,6 +181,11 @@ export function BoothPreview({
 						onExitPhotoMode={exitPhotoMode}
 						menu={menu}
 					/>
+					{portrait && (
+						<div className="[@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-32 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:justify-center">
+							{actions}
+						</div>
+					)}
 				</div>
 				<PreviewAlerts
 					connected={connected}
@@ -168,25 +198,7 @@ export function BoothPreview({
 					soundError={sounds.error}
 					onRetryBackdrops={onRetryBackdrops}
 				/>
-				<PreviewActions
-					store={store}
-					photo={photo}
-					connected={connected}
-					frameReady={frameReady}
-					canCapture={canCapture}
-					capturing={capturing}
-					isPhotoMode={isPhotoMode}
-					autoCaptureEnabled={autoCaptureEnabled}
-					autoCapture={autoCapture}
-					voice={voice}
-					upload={upload}
-					onCapture={onCapture}
-					onDiscard={onDiscard}
-					onSave={onSave}
-					onRetake={onRetake}
-					onUpload={onUpload}
-					onPrepareSound={onPrepareSound}
-				/>
+				{!portrait && actions}
 			</div>
 			{!isPhotoMode && <FramePicker store={store} backgrounds={backgrounds} />}
 		</section>
