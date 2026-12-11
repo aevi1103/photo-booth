@@ -126,7 +126,7 @@ async function mockFrame(
 async function compositionMatches(
 	page: Page,
 	opening: { x: number; y: number; width: number; height: number },
-	mirror = true,
+	mirror = false,
 	captured = false,
 ) {
 	return page.evaluate(
@@ -570,7 +570,7 @@ for (const [width, height] of [
 				image.naturalHeight,
 			]),
 		).toEqual(height > width ? [1200, 1800] : [1800, 1200]);
-		expect(await compositionMatches(page, opening, true, true)).toBe(true);
+		expect(await compositionMatches(page, opening, false, true)).toBe(true);
 	});
 }
 
@@ -736,7 +736,7 @@ test("booth persists preferences locally but not the active camera session", asy
 	).toBeDisabled();
 });
 
-test("mirror is on by default, even over an old saved choice, and turning it off lasts only for the page", async ({
+test("mirror is off by default, even over an old saved choice, and turning it on lasts only for the page", async ({
 	page,
 }) => {
 	await mockFrame(page, 320, 480, "transparent");
@@ -744,7 +744,7 @@ test("mirror is on by default, even over an old saved choice, and turning it off
 		if (!localStorage.getItem("photo-booth-preferences")) {
 			localStorage.setItem(
 				"photo-booth-preferences",
-				JSON.stringify({ state: { settings: { mirror: false } }, version: 0 }),
+				JSON.stringify({ state: { settings: { mirror: true } }, version: 0 }),
 			);
 		}
 	});
@@ -785,15 +785,15 @@ test("mirror is on by default, even over an old saved choice, and turning it off
 			.toBe(true);
 	};
 	const mirror = page.getByRole("button", { name: "Mirror", exact: true });
-	await expect(mirror).toHaveAttribute("aria-pressed", "true");
-	await expectMirror(true);
-	await mirror.click();
 	await expect(mirror).toHaveAttribute("aria-pressed", "false");
 	await expectMirror(false);
-	await page.reload();
+	await mirror.click();
 	await expect(mirror).toHaveAttribute("aria-pressed", "true");
-	await page.getByRole("button", { name: "Connect", exact: true }).click();
 	await expectMirror(true);
+	await page.reload();
+	await expect(mirror).toHaveAttribute("aria-pressed", "false");
+	await page.getByRole("button", { name: "Connect", exact: true }).click();
+	await expectMirror(false);
 	expect(
 		await page.evaluate(() => localStorage.getItem("photo-booth-preferences")),
 	).not.toContain("mirror");

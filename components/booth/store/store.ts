@@ -18,7 +18,7 @@ export const initialSettings: Settings = {
 	color: "#00a000",
 	threshold: 0.25,
 	softness: 0.2,
-	mirror: true,
+	mirror: false,
 	greenScreen: false,
 };
 
