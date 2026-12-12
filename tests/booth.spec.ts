@@ -307,7 +307,7 @@ test("booth background moves gently and respects reduced motion", async ({
 			const result = draw.apply(this, args);
 			if (
 				this.canvas instanceof HTMLCanvasElement &&
-				this.canvas.closest(".booth-snow") &&
+				this.canvas.closest(".booth-bg") &&
 				this.getParameter(this.FRAMEBUFFER_BINDING) === null
 			) {
 				const frames = Number(this.canvas.dataset.frames ?? 0) + 1;
@@ -334,7 +334,7 @@ test("booth background moves gently and respects reduced motion", async ({
 		};
 	});
 	await page.goto("/");
-	const background = page.locator(".booth-snow");
+	const background = page.locator(".booth-bg");
 	await expect(background).toBeVisible();
 	await expect(background).toHaveCSS("pointer-events", "none");
 	await expect

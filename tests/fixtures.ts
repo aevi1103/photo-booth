@@ -58,6 +58,7 @@ export const test = base.extend<{ backend: Backend }, { supabase: Backend }>({
           const session = JSON.parse(Buffer.from(cookie.value.slice(7), "base64url").toString());
           response.end(JSON.stringify(session)); return;
         }
+        if (url.pathname === "/rest/v1/profiles") { response.end(JSON.stringify([{ role: "user" }])); return; }
         if (request.headers.authorization !== "Bearer test-service-key") {
           response.statusCode = 403; response.end(JSON.stringify({ message: "Service key required" })); return;
         }
