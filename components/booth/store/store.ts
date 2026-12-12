@@ -18,7 +18,7 @@ export const initialSettings: Settings = {
 	color: "#00a000",
 	threshold: 0.25,
 	softness: 0.2,
-	mirror: false,
+	mirror: true,
 	greenScreen: false,
 };
 
@@ -61,7 +61,7 @@ export function createBoothStore(backgrounds: Backdrop[]) {
 		persist<BoothState, [], [], PersistedBoothState>(
 			() => ({
 				settings: initialSettings,
-				autoCapture: true,
+				autoCapture: false,
 				autoCountdown: false,
 				autoCapturePaused: false,
 				galleryVisible: true,
