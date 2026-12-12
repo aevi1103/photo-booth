@@ -20,7 +20,7 @@ void main() { uv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0);
 `;
 
 const fragment = `
-precision mediump float;
+precision highp float;
 varying vec2 uv;
 uniform sampler2D camera;
 uniform sampler2D background;
@@ -33,6 +33,7 @@ uniform float threshold;
 uniform float softness;
 uniform float mirror;
 uniform float greenScreen;
+uniform vec2 canvasSize;
 uniform vec4 slotRects[3];
 uniform vec2 slotScales[3];
 // 0 = empty, 1 = live camera, 2 = frozen shot.
@@ -48,8 +49,15 @@ vec4 slot(sampler2D shot, vec4 rect, vec2 scale, float mode) {
   }
   vec2 cameraUv = (openingUv - 0.5) * scale + 0.5;
   cameraUv.x = mix(cameraUv.x, 1.0 - cameraUv.x, mirror);
-  vec3 color = mode > 1.5 ? texture2D(shot, cameraUv).rgb : texture2D(camera, cameraUv).rgb;
-  return vec4(color, 1.0);
+  // Average four points per output pixel so a 4K feed stays smooth in small boxes.
+  vec2 offset = 0.25 * scale / (rect.zw * canvasSize);
+  vec3 color = vec3(0.0);
+  for (int i = 0; i < 4; i++) {
+    vec2 corner = vec2(i < 2 ? -1.0 : 1.0, i == 0 || i == 2 ? -1.0 : 1.0);
+    vec2 point = cameraUv + corner * offset;
+    color += mode > 1.5 ? texture2D(shot, point).rgb : texture2D(camera, point).rgb;
+  }
+  return vec4(color * 0.25, 1.0);
 }
 void main() {
   vec3 backdrop = texture2D(background, uv).rgb;
@@ -276,6 +284,11 @@ export function createCompositor(canvas: HTMLCanvasElement) {
 				);
 			});
 			context.uniform4fv(slotRects, rects);
+			context.uniform2f(
+				context.getUniformLocation(program, "canvasSize"),
+				frameWidth,
+				frameHeight,
+			);
 			return { width: frameWidth, height: frameHeight, openings };
 		},
 		/** Shows the live camera in one box (or none); captured boxes stay frozen. */

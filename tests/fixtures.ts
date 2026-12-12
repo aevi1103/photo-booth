@@ -182,6 +182,7 @@ export const test = base.extend<{ backend: Backend }, { supabase: Backend }>({
       truncate public.photo_uploads, public.photo_upload_limits, public.backdrop_settings, public.photo_download_counts, storage.objects;
       delete from auth.users;
       insert into auth.users(id) values ('${userId}'), ('${otherId}'), ('${adminId}');
+      update public.profiles set role = 'user';
       update public.profiles set role = 'admin' where id = '${adminId}';
     `);
     supabase.objects.clear();

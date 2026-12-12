@@ -171,7 +171,7 @@ Mobile built-in cameras are the supported baseline. Using a Fuji/Cam Link direct
 
 ### Fujifilm X-T3 and Cam Link
 
-Connect the camera's micro-HDMI port to the Elgato Cam Link, then connect the Cam Link to the computer. Start with a compatible 1080p output mode and turn off **HDMI OUTPUT INFO DISPLAY** in the camera's movie settings. Close other camera applications that may hold the Cam Link. Provide sustained power, prevent sleep, and test camera temperature and stability for the whole event.
+Connect the camera's micro-HDMI port to the Elgato Cam Link, then connect the Cam Link to the computer. For portrait frames, set the camera's movie mode and HDMI output to 4K: the booth crops the landscape feed, and 1080p leaves only about 720×1080 pixels to enlarge. The preview heading shows the resolution actually received; fall back to 1080p if 4K is unstable. Also turn off **HDMI OUTPUT INFO DISPLAY** in the camera's movie settings. Close other camera applications that may hold the Cam Link. Provide sustained power, prevent sleep, and test camera temperature and stability for the whole event.
 
 Automated mobile-viewport tests use synthetic camera streams. Test actual iOS/Android camera permissions, hardware, and external Cam Link compatibility on the target devices before the event.
 

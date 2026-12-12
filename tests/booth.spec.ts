@@ -2879,3 +2879,53 @@ test("gallery endpoint paginates private storage and reports storage failures", 
 		expect(await failed.json()).toHaveProperty("error");
 	}
 });
+
+test("an external camera is asked for 4K and fills the preview", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		navigator.mediaDevices.getUserMedia = async (constraints) => {
+			const { width, height } = constraints?.video as {
+				width: { ideal: number };
+				height: { ideal: number };
+			};
+			const source = document.createElement("canvas");
+			source.width = width.ideal;
+			source.height = height.ideal;
+			const context = source.getContext("2d")!;
+			const paint = () => {
+				context.fillStyle = "#ff0000";
+				context.fillRect(0, 0, source.width, source.height);
+			};
+			paint();
+			setInterval(paint, 100);
+			return source.captureStream(10);
+		};
+	});
+	await page.goto("/");
+	await page.getByRole("button", { name: "Connect", exact: true }).click();
+	await expect(page.getByText("Camera connected · 3840 × 2160")).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "Capture", exact: true }),
+	).toBeEnabled();
+	await expect
+		.poll(() =>
+			page
+				.getByLabel("Live photo booth preview")
+				.evaluate((canvas: HTMLCanvasElement) => {
+					const copy = document.createElement("canvas");
+					copy.width = canvas.width;
+					copy.height = canvas.height;
+					const context = copy.getContext("2d")!;
+					context.drawImage(canvas, 0, 0);
+					const [red, green, blue] = context.getImageData(
+						canvas.width / 2,
+						canvas.height / 2,
+						1,
+						1,
+					).data;
+					return red > 240 && green < 20 && blue < 20;
+				}),
+		)
+		.toBe(true);
+});

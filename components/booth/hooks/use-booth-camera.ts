@@ -112,8 +112,10 @@ export function useBoothCamera({
 						: selected
 							? { deviceId: { exact: selected } }
 							: {}),
-					width: { ideal: 1920 },
-					height: { ideal: 1080 },
+					// A portrait opening uses only a narrow strip of a landscape feed, so
+					// external cameras need 4K to fill a 1200x1800 print without upscaling.
+					width: { ideal: facing ? 1920 : 3840 },
+					height: { ideal: facing ? 1080 : 2160 },
 				},
 			});
 		},
