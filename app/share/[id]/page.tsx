@@ -8,7 +8,7 @@ import { sharedPhotoExists } from "@/features/share/server";
 import { appOrigin } from "@/lib/app-origin";
 
 type Props = { params: Promise<{ id: string }> };
-const title = "Nugget Photo Booth memory";
+const title = "Photo Booth memory";
 
 // Expiring public links may block to resolve their image or 404 metadata.
 export const instant = false;
@@ -49,6 +49,12 @@ async function SharedPhoto({ params }: Props) {
 	return (
 		<main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col items-center justify-center gap-4 p-4">
 			<h1 className="text-center text-2xl font-semibold">{title}</h1>
+			<h2 className="text-center text-lg text-muted-foreground">
+				iPhone or Android users may need to long-press then save image to save
+				it to their Photos or Gallery app or click the download button below to
+				save it to device local storage.
+			</h2>
+
 			<Image
 				src={`/share/${id}/image`}
 				alt={title}
