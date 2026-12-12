@@ -149,7 +149,7 @@ export function BoothPreview({
 				<div
 					className={
 						isPhotoMode
-							? "flex min-h-0 min-w-0 flex-1 flex-col [@media(min-width:801px)_and_(min-height:600px)]:flex-row [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
+							? "flex min-h-0 min-w-0 flex-1 flex-col [@media(min-width:801px)_and_(min-height:600px)]:@container-size [@media(min-width:801px)_and_(min-height:600px)]:flex-row [@media(min-width:801px)_and_(min-height:600px)]:justify-center [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
 							: "min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1 [@media(min-width:801px)_and_(min-height:600px)]:items-stretch [@media(min-width:801px)_and_(min-height:600px)]:gap-4"
 					}
 				>
@@ -176,7 +176,7 @@ export function BoothPreview({
 					/>
 					{portrait && (
 						<div
-							className={`${isPhotoMode ? "[@media(min-width:801px)_and_(min-height:600px)]:mr-6" : ""} [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-40 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:justify-center`}
+							className={`${isPhotoMode ? "[@media(min-width:801px)_and_(min-height:600px)]:ml-6" : ""} [@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:w-40 [@media(min-width:801px)_and_(min-height:600px)]:shrink-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-col [@media(min-width:801px)_and_(min-height:600px)]:justify-center`}
 						>
 							{actions}
 						</div>

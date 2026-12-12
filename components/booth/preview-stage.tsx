@@ -63,7 +63,7 @@ export function PreviewStage({
 		<div
 			className={`preview-stage ${
 				isPhotoMode
-					? "flex min-h-0 min-w-0 flex-1"
+					? "flex min-h-0 min-w-0 flex-1 [@media(min-width:801px)_and_(min-height:600px)]:flex-[0_1_calc(100cqh*var(--frame-aspect))]"
 					: "[@media(min-width:801px)_and_(min-height:600px)]:flex [@media(min-width:801px)_and_(min-height:600px)]:min-h-0 [@media(min-width:801px)_and_(min-height:600px)]:min-w-0 [@media(min-width:801px)_and_(min-height:600px)]:flex-1"
 			}`}
 			style={frameStyle}

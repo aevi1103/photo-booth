@@ -1501,7 +1501,14 @@ for (const viewport of [
 			viewport.frame.width / viewport.frame.height,
 			2,
 		);
-		expect(preview!.y + preview!.height).toBeLessThanOrEqual(capture!.y);
+		const sideActions = viewport.width > 800 && viewport.height >= 600;
+		if (sideActions) {
+			const gap = capture!.x - (preview!.x + preview!.width);
+			expect(gap).toBeGreaterThanOrEqual(24);
+			expect(gap).toBeLessThanOrEqual(48);
+		} else {
+			expect(preview!.y + preview!.height).toBeLessThanOrEqual(capture!.y);
+		}
 		expect(capture!.y + capture!.height).toBeLessThanOrEqual(viewport.height);
 		await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
 
@@ -1536,9 +1543,14 @@ for (const viewport of [
 		).toBeVisible();
 		const reviewedFrame = await page.locator(".preview").boundingBox();
 		const reviewActions = await page.locator(".actions").boundingBox();
-		expect(reviewedFrame!.y + reviewedFrame!.height).toBeLessThanOrEqual(
-			reviewActions!.y,
-		);
+		if (sideActions)
+			expect(reviewedFrame!.x + reviewedFrame!.width).toBeLessThan(
+				reviewActions!.x,
+			);
+		else
+			expect(reviewedFrame!.y + reviewedFrame!.height).toBeLessThanOrEqual(
+				reviewActions!.y,
+			);
 		await savePhoto(page);
 		await expect(page.getByText("Saved privately for the host.")).toBeVisible({
 			timeout: 10_000,
