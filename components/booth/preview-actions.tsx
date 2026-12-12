@@ -12,6 +12,7 @@ import type { ReactElement } from "react";
 import { AutoCaptureToast } from "@/components/booth/auto-capture-toast";
 import type { UploadView } from "@/components/booth/hooks/use-booth-capture";
 import type { BoothState, BoothStore } from "@/components/booth/store/store";
+import SpecularButton from "@/components/SpecularButton";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -114,15 +115,17 @@ export function PreviewActions({
 			>
 				{!photo ? (
 					<Tip label="Start the countdown and take a photo">
-						<Button
-							size="lg"
-							className="h-24 min-w-0 flex-1 cursor-pointer border border-white/10 bg-linear-to-b from-slate-600 via-slate-800 to-slate-950 text-2xl font-bold tracking-tight text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_12px_32px_-8px_rgb(0_0_0/0.7)] transition-[filter,box-shadow,transform] hover:brightness-125 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_16px_40px_-8px_rgb(0_0_0/0.8)] [&_svg]:size-7"
+						<SpecularButton
+							data-slot="button"
+							tint="#0f172a"
+							tintOpacity={0.7}
+							blur={12}
+							className="h-24 min-w-0 flex-1 text-2xl! font-bold! [&_svg]:size-7"
 							disabled={!connected || !frameReady || !canCapture || capturing}
 							onClick={onCapture}
 						>
-							<Camera data-icon="inline-start" />{" "}
-							{capturing ? "Get ready…" : "Capture"}
-						</Button>
+							<Camera aria-hidden /> {capturing ? "Get ready…" : "Capture"}
+						</SpecularButton>
 					</Tip>
 				) : upload.status === "idle" ? (
 					<>
