@@ -47,7 +47,7 @@ function isGalleryPhoto(value: unknown): value is GalleryPhoto {
 
 async function fetchPhotoPage(
 	offset: number,
-	signal: AbortSignal,
+	signal?: AbortSignal,
 ): Promise<PhotoPage> {
 	const body = await requestJson(
 		`/api/photos?offset=${offset}`,
@@ -71,6 +71,18 @@ function flattenPages(data: InfiniteData<PhotoPage, number>) {
 	return data.pages
 		.flatMap((page) => page.photos)
 		.filter((photo) => !seen.has(photo.name) && seen.add(photo.name));
+}
+
+/** Every photo the gallery API lists for this user, newest first, across all pages. */
+export async function fetchAllPhotos(): Promise<GalleryPhoto[]> {
+	const pages: PhotoPage[] = [];
+	let offset: number | null = 0;
+	while (offset !== null) {
+		const page = await fetchPhotoPage(offset);
+		pages.push(page);
+		offset = page.nextOffset;
+	}
+	return flattenPages({ pages, pageParams: [] });
 }
 
 export const photoQueries = {

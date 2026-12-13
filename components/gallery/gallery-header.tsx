@@ -10,7 +10,9 @@ export function GalleryHeader({
 	downloading,
 	deleting,
 	onDownload,
+	onDownloadAll,
 	onDelete,
+	onToggleAll,
 }: {
 	gallery: GalleryState;
 	booth: boolean;
@@ -19,7 +21,9 @@ export function GalleryHeader({
 	downloading: boolean;
 	deleting: boolean;
 	onDownload: () => void;
+	onDownloadAll: () => void;
 	onDelete: () => void;
+	onToggleAll: () => void;
 }) {
 	const {
 		photos,
@@ -30,6 +34,7 @@ export function GalleryHeader({
 		isFetching,
 		refresh,
 	} = gallery;
+	const allSelected = photos.length > 0 && selectedCount === photos.length;
 
 	return (
 		<div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3">
@@ -56,6 +61,15 @@ export function GalleryHeader({
 				{!booth && (
 					<Button
 						variant="outline"
+						disabled={!photos.length || downloading || deleting}
+						onClick={onToggleAll}
+					>
+						{allSelected ? "Deselect all" : "Select all"}
+					</Button>
+				)}
+				{!booth && (
+					<Button
+						variant="outline"
 						disabled={!selectedCount || downloading || deleting}
 						aria-busy={downloading}
 						onClick={onDownload}
@@ -64,6 +78,17 @@ export function GalleryHeader({
 						{downloading
 							? "Downloading..."
 							: `Download selected (${selectedCount})`}
+					</Button>
+				)}
+				{!booth && (
+					<Button
+						variant="outline"
+						disabled={!photos.length || downloading || deleting}
+						aria-busy={downloading}
+						onClick={onDownloadAll}
+					>
+						<Download data-icon="inline-start" />
+						Download all
 					</Button>
 				)}
 				{canDelete && (

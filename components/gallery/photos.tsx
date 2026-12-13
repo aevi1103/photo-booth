@@ -18,7 +18,7 @@ import {
 import { Dialog } from "@/components/ui/dialog";
 import { downloadPhotos } from "@/features/share/downloadPhotos";
 import { useQuota } from "@/lib/queries/account";
-import { useDeletePhoto } from "@/lib/queries/photos";
+import { fetchAllPhotos, useDeletePhoto } from "@/lib/queries/photos";
 import { cn } from "@/lib/utils";
 
 export function GalleryPhotos({
@@ -73,16 +73,18 @@ export function GalleryPhotos({
 		setPhotosToDelete(names);
 	}
 
-	async function downloadSelected() {
+	async function download(all: boolean) {
 		setDownloading(true);
 		setDownloadError("");
 		try {
 			await downloadPhotos(
-				photos.filter((photo) => selectedNames.has(photo.name)),
+				all
+					? await fetchAllPhotos()
+					: photos.filter((photo) => selectedNames.has(photo.name)),
 			);
 		} catch {
 			setDownloadError(
-				"Could not download the selected photos. Refresh photos and try again. No ZIP was saved.",
+				`Could not download ${all ? "all" : "the selected"} photos. Refresh photos and try again. No ZIP was saved.`,
 			);
 		} finally {
 			setDownloading(false);
@@ -111,8 +113,18 @@ export function GalleryPhotos({
 					selectedCount={selectedPhotos.length}
 					downloading={downloading}
 					deleting={deletion.isPending}
-					onDownload={downloadSelected}
+					onDownload={() => download(false)}
+					onDownloadAll={() => download(true)}
 					onDelete={() => requestDeletion(selectedPhotos)}
+					onToggleAll={() =>
+						setSelectedNames(
+							new Set(
+								selectedPhotos.length === photos.length
+									? []
+									: photos.map((photo) => photo.name),
+							),
+						)
+					}
 				/>
 				<div
 					ref={scrollRef}
