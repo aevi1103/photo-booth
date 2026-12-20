@@ -23,6 +23,7 @@ import {
 	DrawerTitle,
 	DrawerTrigger,
 } from "@/components/ui/drawer";
+import { NO_FRAME } from "@/lib/backdrops";
 import { useBackdrops } from "@/lib/queries/backdrops";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 	const uploaded = backdrops.data;
 	const backgrounds = useMemo(() => {
 		const seen = new Set<string>();
-		return [...defaults, ...(uploaded ?? [])].filter((item) => {
+		return [NO_FRAME, ...defaults, ...(uploaded ?? [])].filter((item) => {
 			if (seen.has(item.url)) return false;
 			seen.add(item.url);
 			return true;
@@ -89,15 +90,14 @@ export function Booth({ backgrounds: defaults }: { backgrounds: Backdrop[] }) {
 		const { background, backgroundChosen } = store.getState();
 		if (backgroundChosen && backgrounds.some((item) => item.url === background))
 			return;
-		const adminDefault = backgrounds.find((item) => item.isDefault);
-		const defaultUrl = adminDefault?.url ?? defaults[0]?.url ?? "";
+		const defaultUrl = NO_FRAME.url;
 		if (background !== defaultUrl)
 			store.setState({
 				background: defaultUrl,
 				backgroundChosen: false,
 				frameReady: false,
 			});
-	}, [backdrops.isPending, backgrounds, defaults, store]);
+	}, [backdrops.isPending, backgrounds, store]);
 
 	return (
 		<Drawer open={menuOpen} onOpenChange={setMenuOpen}>

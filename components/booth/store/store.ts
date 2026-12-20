@@ -4,6 +4,7 @@ import { createStore } from "zustand/vanilla";
 export type { Backdrop } from "@/lib/backdrops";
 
 import type { Backdrop } from "@/lib/backdrops";
+import type { FilterId } from "@/lib/filters";
 import type { FrameSize, Opening } from "@/lib/frame-geometry";
 export type Photo = { url: string; blob: Blob };
 export type Settings = {
@@ -12,6 +13,9 @@ export type Settings = {
 	softness: number;
 	mirror: boolean;
 	greenScreen: boolean;
+	filter: FilterId;
+	/** 0 to 1; how much of the filter is blended over the camera. */
+	filterStrength: number;
 };
 
 export const initialSettings: Settings = {
@@ -20,6 +24,8 @@ export const initialSettings: Settings = {
 	softness: 0.2,
 	mirror: true,
 	greenScreen: false,
+	filter: "none",
+	filterStrength: 1,
 };
 
 export type BoothState = {
@@ -52,7 +58,7 @@ export type BoothState = {
 type PersistedBoothState = Pick<
 	BoothState,
 	"deviceId" | "background" | "backgroundChosen" | "autoCapture"
-> & { settings: Omit<Settings, "mirror"> };
+> & { settings: Omit<Settings, "mirror" | "filter" | "filterStrength"> };
 
 export type BoothStore = ReturnType<typeof createBoothStore>;
 
@@ -87,8 +93,12 @@ export function createBoothStore(backgrounds: Backdrop[]) {
 				name: "photo-booth-preferences",
 				storage: createJSONStorage(() => localStorage),
 				partialize: (state) => {
-					// Mirroring always starts on; turning it off lasts only for this page.
-					const { mirror: _mirror, ...settings } = state.settings;
+					// Mirroring and filters reset each visit, like the frame choice.
+					const {
+						mirror: _mirror,
+						filter: _filter,
+						...settings
+					} = state.settings;
 					return {
 						settings,
 						deviceId: state.deviceId,
@@ -115,6 +125,8 @@ export function createBoothStore(backgrounds: Backdrop[]) {
 							...currentState.settings,
 							...persisted?.settings,
 							mirror: currentState.settings.mirror,
+							filter: currentState.settings.filter,
+							filterStrength: currentState.settings.filterStrength,
 						},
 					};
 				},

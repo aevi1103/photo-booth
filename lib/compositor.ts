@@ -1,4 +1,5 @@
 import { BACKDROP_DIMENSION_ERROR, MAX_BACKDROP_PIXELS } from "@/lib/backdrops";
+import { getFilter } from "@/lib/filters";
 import {
 	getFrameOpenings,
 	MAX_FRAME_OPENINGS,
@@ -11,6 +12,8 @@ type Settings = {
 	softness: number;
 	mirror: boolean;
 	greenScreen: boolean;
+	filter: string;
+	filterStrength: number;
 };
 
 const vertex = `
@@ -33,6 +36,11 @@ uniform float threshold;
 uniform float softness;
 uniform float mirror;
 uniform float greenScreen;
+uniform vec4 filterRows[3];
+uniform float filterStrength;
+uniform float vignette;
+uniform float grain;
+uniform vec2 grainSeed;
 uniform vec2 canvasSize;
 uniform vec4 slotRects[3];
 uniform vec2 slotScales[3];
@@ -69,6 +77,20 @@ void main() {
     float distanceToKey = distance(chroma(foreground.rgb), chroma(keyColor));
     float alpha = mix(1.0, smoothstep(threshold, threshold + softness, distanceToKey), greenScreen);
     video = mix(backdrop, foreground.rgb, alpha);
+  }
+  // Color filter on the photo only; the frame artwork keeps its colors.
+  video = mix(video, clamp(vec3(
+    dot(filterRows[0].xyz, video) + filterRows[0].w,
+    dot(filterRows[1].xyz, video) + filterRows[1].w,
+    dot(filterRows[2].xyz, video) + filterRows[2].w
+  ), 0.0, 1.0), filterStrength);
+  video *= 1.0 - vignette * smoothstep(0.3, 0.85, distance(uv, vec2(0.5)));
+  if (grain > 0.0) {
+    // Grain cells scale with the canvas so they stay visible on a downscaled 4K preview;
+    // mod keeps the sin hash precise on mobile GPUs.
+    vec2 cell = mod(floor(gl_FragCoord.xy / max(1.0, canvasSize.y / 720.0)) + grainSeed, 1024.0);
+    float noise = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+    video = clamp(video + (noise - 0.5) * grain, 0.0, 1.0);
   }
   vec4 frame = texture2D(frameImage, uv);
   gl_FragColor = vec4(mix(video, frame.rgb, frame.a), 1.0);
@@ -365,6 +387,30 @@ export function createCompositor(canvas: HTMLCanvasElement) {
 			context.uniform1f(
 				context.getUniformLocation(program, "greenScreen"),
 				settings.greenScreen ? 1 : 0,
+			);
+			const filter = getFilter(settings.filter);
+			const strength = Math.min(1, Math.max(0, settings.filterStrength));
+			context.uniform1f(
+				context.getUniformLocation(program, "filterStrength"),
+				strength,
+			);
+			context.uniform4fv(
+				context.getUniformLocation(program, "filterRows"),
+				filter.rows,
+			);
+			context.uniform1f(
+				context.getUniformLocation(program, "vignette"),
+				filter.vignette * strength,
+			);
+			context.uniform1f(
+				context.getUniformLocation(program, "grain"),
+				filter.grain * strength,
+			);
+			// New seed each frame so the grain moves like film in the live preview.
+			context.uniform2f(
+				context.getUniformLocation(program, "grainSeed"),
+				Math.floor(Math.random() * 1024),
+				Math.floor(Math.random() * 1024),
 			);
 			const cameraAspect = video.videoWidth / video.videoHeight;
 			const scales = new Float32Array(MAX_FRAME_OPENINGS * 2);

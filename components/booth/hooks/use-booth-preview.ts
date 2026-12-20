@@ -4,12 +4,32 @@ import { useEffect, useRef } from "react";
 import { useStore } from "zustand";
 import type { BoothStore } from "@/components/booth/store/store";
 import { initialSettings } from "@/components/booth/store/store";
+import { MAX_BACKDROP_PIXELS, NO_FRAME } from "@/lib/backdrops";
 import { createCompositor } from "@/lib/compositor";
+
+const blankFrames = new Map<string, string>();
+// A fully transparent frame gives one full-canvas opening, so the camera fills the photo uncropped.
+function blankFrameUrl(width: number, height: number) {
+	// Stay under the frame pixel cap for cameras above 4K.
+	const scale = Math.min(1, Math.sqrt(MAX_BACKDROP_PIXELS / (width * height)));
+	const key = `${Math.floor(width * scale)}x${Math.floor(height * scale)}`;
+	let url = blankFrames.get(key);
+	if (!url) {
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.floor(width * scale);
+		canvas.height = Math.floor(height * scale);
+		url = canvas.toDataURL("image/png");
+		blankFrames.set(key, url);
+	}
+	return url;
+}
 
 type Compositor = ReturnType<typeof createCompositor>;
 
 export function useBoothPreview(store: BoothStore) {
-	const { settings, background, connected } = useStore(store);
+	const { settings, background, connected, resolution } = useStore(store);
+	// Rebuild the blank frame when a camera with a new size connects.
+	const noFrameKey = background === NO_FRAME.url ? resolution : "";
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const compositorRef = useRef<Compositor | null>(null);
@@ -64,6 +84,7 @@ export function useBoothPreview(store: BoothStore) {
 
 	// The shared default image is the frame overlay; the camera shows
 	// through its transparent areas.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: noFrameKey reloads the blank frame at the new camera size, read from the video.
 	useEffect(() => {
 		store.setState({ frameReady: false, frameError: "" });
 		if (!background) return;
@@ -99,11 +120,16 @@ export function useBoothPreview(store: BoothStore) {
 						"Could not load that frame image. Refresh the page or contact the host.",
 				});
 		};
-		image.src = background;
+		const video = videoRef.current;
+		image.src =
+			background === NO_FRAME.url
+				? // Before the camera connects, use the 4K 16:9 the camera asks for.
+					blankFrameUrl(video?.videoWidth || 3840, video?.videoHeight || 2160)
+				: background;
 		return () => {
 			cancelled = true;
 		};
-	}, [background, store]);
+	}, [background, noFrameKey, store]);
 
 	// Warn when green-screen replacement is on but the camera sees no key color,
 	// which otherwise makes selected backdrops silently invisible.

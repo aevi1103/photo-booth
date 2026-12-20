@@ -16,7 +16,7 @@ for (const viewport of [
 	{ width: 390, height: 844 },
 	{ width: 844, height: 390 },
 ]) {
-	test(`bundled frame gallery selects the first frame and switches at ${viewport.width}px`, async ({
+	test(`bundled frame gallery selects No frame and switches at ${viewport.width}px`, async ({
 		page,
 	}) => {
 		const files = (await readdir("public/frames"))
@@ -26,10 +26,11 @@ for (const viewport of [
 		await page.goto("/");
 		const picker = page.getByRole("region", { name: "Choose a frame" });
 		const frames = picker.getByRole("button");
-		await expect(frames).toHaveCount(files.length);
+		await expect(frames).toHaveCount(files.length + 1);
+		await expect(frames.first()).toHaveAccessibleName("No frame");
 		await expect(frames.first()).toHaveAttribute("aria-pressed", "true");
 		for (const [index, file] of files.entries()) {
-			await expect(frames.nth(index).locator("img")).toHaveAttribute(
+			await expect(frames.nth(index + 1).locator("img")).toHaveAttribute(
 				"src",
 				`/frames/${encodeURIComponent(file)}`,
 			);

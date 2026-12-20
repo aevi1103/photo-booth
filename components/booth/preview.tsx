@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { useStore } from "zustand";
+import { FilterPicker } from "@/components/booth/filter-picker";
 import { FramePicker } from "@/components/booth/frame-picker";
 import type { BoothCamera } from "@/components/booth/hooks/use-booth-camera";
 import type { UploadView } from "@/components/booth/hooks/use-booth-capture";
@@ -194,6 +195,7 @@ export function BoothPreview({
 					onRetryBackdrops={onRetryBackdrops}
 				/>
 				{!portrait && actions}
+				{!isPhotoMode && <FilterPicker store={store} />}
 			</div>
 			{(!isPhotoMode || portrait) && (
 				<FramePicker store={store} backgrounds={backgrounds} />

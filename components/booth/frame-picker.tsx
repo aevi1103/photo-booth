@@ -5,6 +5,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import Image from "next/image";
 import { useStore } from "zustand";
 import type { Backdrop, BoothStore } from "@/components/booth/store/store";
+import { NO_FRAME } from "@/lib/backdrops";
 
 export function FramePicker({
 	store,
@@ -53,16 +54,20 @@ export function FramePicker({
 						  focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed
 							 disabled:opacity-60 data-pressed:border-primary data-pressed:bg-secondary"
 					>
-						<span className="relative h-28 w-full">
-							<Image
-								className="object-contain"
-								src={item.url}
-								alt=""
-								fill
-								sizes="92px"
-								loading={index === 0 ? "eager" : "lazy"}
-								unoptimized
-							/>
+						<span className="relative flex h-28 w-full items-center justify-center text-sm font-medium">
+							{item.url === NO_FRAME.url ? (
+								item.name
+							) : (
+								<Image
+									className="object-contain"
+									src={item.url}
+									alt=""
+									fill
+									sizes="92px"
+									loading={index === 0 ? "eager" : "lazy"}
+									unoptimized
+								/>
+							)}
 						</span>
 					</Toggle>
 				))}
